@@ -15,7 +15,24 @@ bool MapChip::Initialize(const std::string& csvPath, float blockSize) {
 	return LoadCSV(csvPath);
 }
 // 更新
-void MapChip::Update() {}
+void MapChip::Update() {
+
+	for (size_t row = 0; row < blocks_.size(); ++row) {
+		for (size_t column = 0; column < blocks_[row].size(); ++column) {
+
+			Block* block = blocks_[row][column].get();
+
+			if (block == nullptr || !block->IsActive()) {
+				continue;
+			}
+			// 崩壊時間が経過した砕ける石を削除
+			if (block->IsBreakFinished()) {
+				blocks_[row][column].reset();
+				mapData_[row][column] = 0;
+			}
+		}
+	}
+}
 // 描画
 void MapChip::Draw(const Camera& camera) {
 	for (auto& row : blocks_) {
@@ -224,8 +241,6 @@ void MapChip::ResolveBlockCollision(Vector3& pos, const Vector3& prevPos, const 
 
 			const Vector3 blockPos = block->GetPosition();
 			const Vector3 blockHalf = block->GetHalfSize();
-			// 砕ける石かどうか
-			const bool isBreakableStone = (mapData_[row][column] == 7);
 			// 現在位置での重なり判定
 			const bool overlapX = std::abs(pos.x - blockPos.x) < (playerHalf.x + blockHalf.x);
 			const bool overlapY = std::abs(pos.y - blockPos.y) < (playerHalf.y + blockHalf.y);
@@ -244,21 +259,6 @@ void MapChip::ResolveBlockCollision(Vector3& pos, const Vector3& prevPos, const 
 			if (playerElement == ElementType::Gas && block->GetType() == BlockType::Mesh) {
 
 				continue;
-			}
-			// 石エレメントを接続している場合
-			if (isBreakableStone && playerElement == ElementType::Stone) {
-
-				const float blockTop = blockPos.y + blockHalf.y;
-				// プレイヤーの足元
-				const float playerBottom = pos.y - playerHalf.y;
-				// 石の上に乗っているか
-				const bool standingOnTop = std::abs(playerBottom - blockTop) < 0.01f;
-				// 石の上に乗っている場合は破壊
-				if (overlapX && overlapZ && standingOnTop) {
-					blocks_[row][column].reset();
-					mapData_[row][column] = 0;
-					continue;
-				}
 			}
 			// 縦方向の隙間を通過中か確認
 			const float moveX = pos.x - prevPos.x;
@@ -308,11 +308,8 @@ void MapChip::ResolveBlockCollision(Vector3& pos, const Vector3& prevPos, const 
 			if (hitFloor) {
 				// 石エレメントで砕ける石に着地した場合
 				if (mapData_[row][column] == 7 && playerElement == ElementType::Stone) {
-					// 石を破壊
-					blocks_[row][column].reset();
-					mapData_[row][column] = 0;
-
-					continue;
+					// 砕ける石を破壊
+					blocks_[row][column]->StartBreaking();
 				}
 
 				pos.y = blockTop + playerHalf.y;
@@ -949,7 +946,7 @@ void MapChip::UpdateBlock(int row, int column) {
 		type = BlockType::Mesh;
 	} else if (value == 7) {
 	    // 砕ける石
-		type = BlockType::Normal;
+		type = BlockType::Breakable;
 	}
 	else {
 		return;
