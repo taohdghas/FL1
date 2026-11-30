@@ -15,6 +15,8 @@ bool MapChip::Initialize(const std::string& csvPath, float blockSize) {
 }
 // 更新
 void MapChip::Update() {
+	//重いブロックの落下処理
+	UpdateHeavyBlocks();
 
 	for (size_t row = 0; row < blocks_.size(); ++row) {
 		for (size_t column = 0; column < blocks_[row].size(); ++column) {
@@ -315,8 +317,10 @@ void MapChip::ResolveBlockCollision(Vector3& pos, const Vector3& prevPos, const 
 				if (block->GetType() == BlockType::Heavy && playerElement == ElementType::Stone && std::abs(moveX) > epsilon) {
 					// 押す方向
 					const float direction = (moveX > 0.0f) ? 1.0f : -1.0f;
-					// 重いブロックの移動先
-					const float newBlockX = blockPos.x + moveX;
+					// 重いブロックの移動速度を調整
+					const float heavyMoveRate = 0.4f;
+					const float heavyMoveX = moveX * heavyMoveRate;
+					const float newBlockX = blockPos.x + heavyMoveX;
 
 					bool canMove = true;
 					// 移動先に別のブロックがないか確認
@@ -343,6 +347,68 @@ void MapChip::ResolveBlockCollision(Vector3& pos, const Vector3& prevPos, const 
 
 						if (!canMove) {
 							break;
+						}
+					}
+					// 小ブロックとの衝突判定
+					for (size_t checkRow = 0; checkRow < smallBlocks_.size(); ++checkRow) {
+						for (size_t checkColumn = 0; checkColumn < smallBlocks_[checkRow].size(); ++checkColumn) {
+							for (int quadrant = 0; quadrant < 4; ++quadrant) {
+
+								Block* other = smallBlocks_[checkRow][checkColumn][quadrant].get();
+
+								if (other == nullptr || !other->IsActive()) {
+									continue;
+								}
+
+								const Vector3 otherPos = other->GetPosition();
+								const Vector3 otherHalf = other->GetHalfSize();
+
+								const bool OtoverlapX = std::abs(newBlockX - otherPos.x) < blockHalf.x + otherHalf.x;
+								const bool OtoverlapY = std::abs(blockPos.y - otherPos.y) < blockHalf.y + otherHalf.y;
+								const bool OtoverlapZ = std::abs(blockPos.z - otherPos.z) < blockHalf.z + otherHalf.z;
+
+								if (OtoverlapX && OtoverlapY && OtoverlapZ) {
+									canMove = false;
+									break;
+								}
+							}
+
+							if (!canMove) {
+								break;
+							}
+						}
+
+						if (!canMove) {
+							break;
+						}
+					}
+					// ドアとの衝突判定
+					if (canMove) {
+						for (size_t checkRow = 0; checkRow < doors_.size(); ++checkRow) {
+							for (size_t checkColumn = 0; checkColumn < doors_[checkRow].size(); ++checkColumn) {
+
+								Door* door = doors_[checkRow][checkColumn].get();
+
+								if (door == nullptr || door->IsOpen()) {
+									continue;
+								}
+
+								const Vector3 doorPos = door->GetPosition();
+								const Vector3 doorHalf = door->GetHalfSize();
+
+								const bool DoverlapX = std::abs(newBlockX - doorPos.x) < blockHalf.x + doorHalf.x;
+								const bool DoverlapY = std::abs(blockPos.y - doorPos.y) < blockHalf.y + doorHalf.y;
+								const bool DoverlapZ = std::abs(blockPos.z - doorPos.z) < blockHalf.z + doorHalf.z;
+
+								if (DoverlapX && DoverlapY && DoverlapZ) {
+									canMove = false;
+									break;
+								}
+							}
+
+							if (!canMove) {
+								break;
+							}
 						}
 					}
 					// 移動可能なら重いブロックを動かす
@@ -1031,6 +1097,157 @@ void MapChip::UpdatePlayerSpawnPosition() {
 				hasPlayerSpawnPosition_ = true;
 				return;
 			}
+		}
+	}
+}
+// 重いブロックが移動したかを更新
+void MapChip::UpdateHeavyBlocks() {
+	const float gravity = 0.02f; 
+	const float epsilon = 0.0001f;
+
+	for (size_t row = 0; row < blocks_.size(); ++row) {
+		for (size_t column = 0; column < blocks_[row].size(); ++column) {
+
+			Block* block = blocks_[row][column].get();
+
+			if (block == nullptr || !block->IsActive()) {
+				continue;
+			}
+			// 重いブロック以外は対象外
+			if (block->GetType() != BlockType::Heavy) {
+				continue;
+			}
+
+			Vector3 pos = block->GetPosition();
+			const Vector3 prevPos = pos;
+			const Vector3 half = block->GetHalfSize();
+			// 重力を適用
+			float velocity = block->GetVerticalVelocity();
+			velocity -= gravity;
+			// 落下後の仮位置
+			pos.y += velocity;
+
+			bool grounded = false;
+			float landingY = pos.y;
+			// 他のブロックとの衝突判定
+			for (size_t checkRow = 0; checkRow < blocks_.size(); ++checkRow) {
+				for (size_t checkColumn = 0; checkColumn < blocks_[checkRow].size(); ++checkColumn) {
+
+					Block* other = blocks_[checkRow][checkColumn].get();
+
+					if (other == nullptr || !other->IsActive() || other == block || other->IsGoal()) {
+						continue;
+					}
+
+					const Vector3 otherPos = other->GetPosition();
+					const Vector3 otherHalf = other->GetHalfSize();
+					// X・Z方向で重なっているか
+					const bool overlapX = std::abs(pos.x - otherPos.x) < half.x + otherHalf.x;
+
+					const bool overlapZ = std::abs(pos.z - otherPos.z) < half.z + otherHalf.z;
+
+					if (!overlapX || !overlapZ) {
+						continue;
+					}
+					// 下向きに移動して、ブロックの上面を通過したか
+					const float otherTop = otherPos.y + otherHalf.y;
+					const float prevBottom = prevPos.y - half.y;
+					const float nextBottom = pos.y - half.y;
+
+					const bool hitFloor = velocity < 0.0f && prevBottom >= otherTop - epsilon && nextBottom <= otherTop;
+
+					if (hitFloor) {
+						const float candidateY = otherTop + half.y;
+						// 最も高い位置に着地する
+						if (!grounded || candidateY > landingY) {
+							landingY = candidateY;
+							grounded = true;
+						}
+					}
+				}
+			}
+			// 小ブロックとの着地判定
+			for (size_t checkRow = 0; checkRow < smallBlocks_.size(); ++checkRow) {
+				for (size_t checkColumn = 0; checkColumn < smallBlocks_[checkRow].size(); ++checkColumn) {
+					for (int quadrant = 0; quadrant < 4; ++quadrant) {
+
+						Block* other = smallBlocks_[checkRow][checkColumn][quadrant].get();
+
+						if (other == nullptr || !other->IsActive()) {
+							continue;
+						}
+
+						const Vector3 otherPos = other->GetPosition();
+						const Vector3 otherHalf = other->GetHalfSize();
+						// X・Z方向で重なっているか
+						const bool overlapX = std::abs(pos.x - otherPos.x) < half.x + otherHalf.x;
+						const bool overlapZ = std::abs(pos.z - otherPos.z) < half.z + otherHalf.z;
+
+						if (!overlapX || !overlapZ) {
+							continue;
+						}
+
+						const float otherTop = otherPos.y + otherHalf.y;
+						const float prevBottom = prevPos.y - half.y;
+						const float nextBottom = pos.y - half.y;
+						// 上から落下して小ブロックに着地
+						const bool hitFloor = velocity < 0.0f && prevBottom >= otherTop - epsilon && nextBottom <= otherTop;
+
+						if (hitFloor) {
+							const float candidateY = otherTop + half.y;
+
+							if (!grounded || candidateY > landingY) {
+								landingY = candidateY;
+								grounded = true;
+							}
+						}
+					}
+				}
+			}
+			// ドアとの着地判定
+			for (size_t checkRow = 0; checkRow < doors_.size(); ++checkRow) {
+				for (size_t checkColumn = 0; checkColumn < doors_[checkRow].size(); ++checkColumn) {
+
+					Door* door = doors_[checkRow][checkColumn].get();
+					// 存在しないドア、開いているドアは無視
+					if (door == nullptr || door->IsOpen()) {
+						continue;
+					}
+
+					const Vector3 doorPos = door->GetPosition();
+					const Vector3 doorHalf = door->GetHalfSize();
+					// X・Z方向で重なっているか
+					const bool overlapX = std::abs(pos.x - doorPos.x) < half.x + doorHalf.x;
+					const bool overlapZ = std::abs(pos.z - doorPos.z) < half.z + doorHalf.z;
+
+					if (!overlapX || !overlapZ) {
+						continue;
+					}
+
+					const float doorTop = doorPos.y + doorHalf.y;
+					const float prevBottom = prevPos.y - half.y;
+					const float nextBottom = pos.y - half.y;
+					// 上から落下してドアに着地
+					const bool hitFloor = velocity < 0.0f && prevBottom >= doorTop - epsilon && nextBottom <= doorTop;
+
+					if (hitFloor) {
+						const float candidateY = doorTop + half.y;
+
+						if (!grounded || candidateY > landingY) {
+							landingY = candidateY;
+							grounded = true;
+						}
+					}
+				}
+			}
+			// 着地した場合
+			if (grounded) {
+				pos.y = landingY;
+				velocity = 0.0f;
+			}
+
+			block->SetPosition(pos);
+			block->SetVerticalVelocity(velocity);
 		}
 	}
 }

@@ -38,9 +38,12 @@ public:
 	bool IsActive() const{ return isActive_; }
 	//位置を設定
 	void SetPosition(const Vector3& position) { position_ = position; }
-	const Vector3& GetPosition()const { return position_; }
+	//垂直速度を設定
+	void SetVerticalVelocity(float velocity) { verticalVelocity_ = velocity; }
+	const Vector3& GetPosition()const { return position_; }//位置を取得
 	//ブロックの半サイズを返す
 	const Vector3& GetHalfSize() const { return halfSize_; }
+	float GetVerticalVelocity() const { return verticalVelocity_; } // 垂直速度を取得
 	//ブロック種類を取得
 	BlockType GetType() const { return type_; }
 	// 終点ブロックか
@@ -61,6 +64,8 @@ private:
 	Vector3 halfSize_{0.5f, 0.5f, 0.5f};
 	//崩壊開始時刻
 	std::chrono::steady_clock::time_point breakStartTime_;
+	//重いブロックの垂直速度
+	float verticalVelocity_ = 0.0f;
 	bool isInitialized_ = false;
 	bool isActive_ = true;//ブロックが存在しているか
 	bool isGoal_ = false;
