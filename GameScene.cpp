@@ -407,6 +407,10 @@ void GameScene::DrawMapEditor() {
 	if (ImGui::Selectable("Small Block", selectedCellType_ == 9)) {
 		selectedCellType_ = 9;
 	}
+	// 砕ける石
+	if (ImGui::Selectable("Breakable Block", selectedCellType_ == 10)) {
+		selectedCellType_ = 10;
+	}
 
 	ImGui::Separator();
 	// SwitchとDoorのグループID
@@ -499,6 +503,8 @@ void GameScene::DrawMapEditor() {
 						placeValue = 7000 + selectedGroupId_;
 					} else if (selectedCellType_ == 8) {
 						placeValue = 8000 + selectedGroupId_;
+					} else if (selectedCellType_ == 10) {
+						placeValue = 7;
 					}
 
 					int currentCell = mapChip_.GetCell(mouseRow, mouseColumn);
@@ -555,6 +561,10 @@ void GameScene::DrawMapEditor() {
 				case 6:
 					color = IM_COL32(220, 65, 65, 255);
 					label = "F";
+					break;
+				case 7:
+					color = IM_COL32(110, 90, 70, 255);
+					label = "R";
 					break;
 				}
 

@@ -8,6 +8,7 @@ Model* Block::normalModel_ = nullptr;
 Model* Block::burnableModel_ = nullptr;
 Model* Block::goalModel_ = nullptr;
 Model* Block::meshModel_ = nullptr;
+Model* Block::breakableModel_ = nullptr;
 
 Block::~Block() {}
 //初期化
@@ -32,6 +33,10 @@ void Block::Initialize(const Vector3& position, bool isGoal, BlockType type,Vect
     if (isGoal_) {
         goalModel_ = Model::CreateFromOBJ("cube");
     }
+	// 砕ける石
+	if (breakableModel_ == nullptr) {
+		breakableModel_ = Model::CreateFromOBJ("breakable");
+	}
 
 	worldTransform_.Initialize();
 	// 見た目は元のサイズのまま
@@ -50,10 +55,12 @@ void Block::FinalizeModels() {
 	delete burnableModel_;
 	delete meshModel_;
 	delete goalModel_;
+	delete breakableModel_;
 	normalModel_ = nullptr;
 	burnableModel_ = nullptr;
 	meshModel_ = nullptr;
 	goalModel_ = nullptr;
+	breakableModel_ = nullptr;
 }
 // 更新
 void Block::Update() {
@@ -80,8 +87,11 @@ void Block::Draw(const Camera& camera) {
 	case BlockType::Burnable://可燃物
 		drawModel = burnableModel_;
 		break;
-	case BlockType::Mesh: // 網目状
+	case BlockType::Mesh: //網目状
 		drawModel = meshModel_;
+		break;
+	case BlockType::Breakable: //砕ける石
+		drawModel = breakableModel_;
 		break;
 	}
 	if (drawModel != nullptr) {
@@ -95,4 +105,30 @@ void Block::Burn() {
 		return;
 	}
 	isActive_ = false;
+}
+// 崩壊開始
+void Block::StartBreaking() {
+	// 砕ける石以外は対象外
+	if (type_ != BlockType::Breakable) {
+		return;
+	}
+	// すでに崩壊中なら何もしない
+	if (isBreaking_) {
+		return;
+	}
+
+	isBreaking_ = true;
+	breakStartTime_ = std::chrono::steady_clock::now();
+}
+// 崩壊完了判定
+bool Block::IsBreakFinished(){
+	if (!isBreaking_) {
+		return false;
+	}
+
+	auto now = std::chrono::steady_clock::now();
+
+	float elapsed = std::chrono::duration<float>(now - breakStartTime_).count();
+
+	return elapsed >= kBreakDuration;
 }

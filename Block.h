@@ -1,5 +1,6 @@
 #pragma once
 #include <KamataEngine.h>
+#include <chrono>
 
 using namespace KamataEngine;
 
@@ -8,6 +9,7 @@ enum class BlockType {
 	Normal,//通常
 	Burnable,//可燃物
 	Mesh,//網目状
+	Breakable, //砕ける石
 };
 
 class Block {
@@ -25,6 +27,10 @@ public:
 	void Draw(const Camera& camera);
 	//燃やす
 	void Burn();
+	//壊れる石の処理
+	void StartBreaking();
+	//石の崩壊完了
+	bool IsBreakFinished();
 	//燃えるブロックか判定
 	bool IsBurnable()const { return type_ == BlockType::Burnable; }
 	//ブロックが有効か判定
@@ -41,15 +47,20 @@ public:
 
 private:
 	//種類ごとの共有モデル
-	static Model* normalModel_; // 通常ブロック
-	static Model* burnableModel_; // 燃えるブロック
-	static Model* goalModel_;     // ゴールブロック
-	static Model* meshModel_;     // 網目状ブロック
+	static Model* normalModel_; //通常ブロック
+	static Model* burnableModel_; //燃えるブロック
+	static Model* goalModel_;     //ゴールブロック
+	static Model* meshModel_;     //網目状ブロック
+	static Model* breakableModel_; //砕ける石ブロック
+	static constexpr float kBreakDuration = 0.8f;//崩壊までの時間(秒)
 	WorldTransform worldTransform_{};
 	BlockType type_ = BlockType::Normal;
 	Vector3 position_{};
 	Vector3 halfSize_{0.5f, 0.5f, 0.5f};
+	//崩壊開始時刻
+	std::chrono::steady_clock::time_point breakStartTime_;
 	bool isInitialized_ = false;
 	bool isActive_ = true;//ブロックが存在しているか
 	bool isGoal_ = false;
+	bool isBreaking_ = false; //砕ける石が崩壊中か
 };
