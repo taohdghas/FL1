@@ -10,6 +10,7 @@ enum class BlockType {
 	Burnable,//可燃物
 	Mesh,//網目状
 	Breakable, //砕ける石
+	Heavy,//重いブロック
 };
 
 class Block {
@@ -52,6 +53,7 @@ private:
 	static Model* goalModel_;     //ゴールブロック
 	static Model* meshModel_;     //網目状ブロック
 	static Model* breakableModel_; //砕ける石ブロック
+	static Model* heavyModel_;     //重いブロック
 	static constexpr float kBreakDuration = 0.8f;//崩壊までの時間(秒)
 	WorldTransform worldTransform_{};
 	BlockType type_ = BlockType::Normal;

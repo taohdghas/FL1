@@ -1,5 +1,4 @@
 #include "MapChip.h"
-
 #include <cmath>
 #include <fstream>
 #include <sstream>
@@ -29,7 +28,10 @@ void MapChip::Update() {
 			if (block->IsBreakFinished()) {
 				blocks_[row][column].reset();
 				mapData_[row][column] = 0;
+				continue;
 			}
+			// ブロックの位置・ワールド行列を更新
+			block->Update();
 		}
 	}
 }
@@ -95,7 +97,6 @@ void MapChip::ResolvePlayerCollision(Player& player) {
 	Vector3 pos = player.GetPosition();
 	const Vector3 prevPos = player.GetPreviousPosition();
 	const Vector3 playerHalf = player.GetHalfSize();
-
 	const ElementType playerElement = player.GetElement();
 	// 接地フラグ
 	bool grounded = false;
@@ -118,12 +119,10 @@ void MapChip::ResolvePlayerCollision(Player& player) {
 }
 // Playerと電気スイッチの当たリ判定
 void MapChip::ResolveSwitchCollision(Player& player) {
-
 	// 電気エレメント以外なら何もしない
 	if (player.GetElement() != ElementType::Electric) {
 		return;
 	}
-
 	const Vector3& playerPos = player.GetPosition();
 	const Vector3& playerHalf = player.GetHalfSize();
 	// 全Switchを調べる
@@ -148,7 +147,6 @@ void MapChip::ResolveSwitchCollision(Player& player) {
 
 				for (auto& doorRow : doors_) {
 					for (auto& door : doorRow) {
-
 						if (!door) {
 							continue;
 						}
@@ -167,7 +165,6 @@ void MapChip::CorrectMeshGapPosition(Vector3& pos, const Vector3& prevPos, const
 	const float gapMoveX = pos.x - prevPos.x;
 	const float gapMoveY = pos.y - prevPos.y;
 	const float epsilon = 0.0001f;
-
 	// 上下方向に移動していて、横方向には移動していない場合だけ
 	if (std::abs(gapMoveX) <= epsilon && std::abs(gapMoveY) > epsilon) {
 		// プレイヤーに最も近いマスの中心X座標
@@ -178,13 +175,11 @@ void MapChip::CorrectMeshGapPosition(Vector3& pos, const Vector3& prevPos, const
 			const float targetX = static_cast<float>(candidateColumn) * blockSize_;
 			// マスの中心から半マス以内にいる場合だけ補正候補にする
 			if (std::abs(pos.x - targetX) <= blockSize_ * 0.5f) {
-
 				// 前フレームから現在までのプレイヤーの上下範囲
 				const float playerTop = (pos.y > prevPos.y ? pos.y : prevPos.y) + playerHalf.y;
 				const float playerBottom = (pos.y < prevPos.y ? pos.y : prevPos.y) - playerHalf.y;
 
 				for (size_t row = 0; row < blocks_.size(); ++row) {
-
 					// 隙間の中央にブロックがないことを確認
 					Block* centerBlock = blocks_[row][candidateColumn].get();
 
@@ -201,7 +196,6 @@ void MapChip::CorrectMeshGapPosition(Vector3& pos, const Vector3& prevPos, const
 					if (!hasLeft || !hasRight) {
 						continue;
 					}
-
 					// このマスのY座標
 					const float cellY = static_cast<float>(blocks_.size() - 1 - row) * blockSize_;
 					const float cellHalf = blockSize_ * 0.5f;
@@ -209,7 +203,6 @@ void MapChip::CorrectMeshGapPosition(Vector3& pos, const Vector3& prevPos, const
 					const bool overlapsVertically = playerTop >= cellY - cellHalf && playerBottom <= cellY + cellHalf;
 
 					if (overlapsVertically) {
-
 						// 補正の強さ
 						const float correctionStrength = 0.1f;
 						// 隙間の中央へ少しだけ近づける
@@ -251,7 +244,6 @@ void MapChip::ResolveBlockCollision(Vector3& pos, const Vector3& prevPos, const 
 			}
 			// 火エレメントで燃えるブロックに触れた場合
 			if (playerElement == ElementType::Fire && block->IsBurnable()) {
-
 				block->Burn();
 				continue;
 			}
@@ -319,7 +311,60 @@ void MapChip::ResolveBlockCollision(Vector3& pos, const Vector3& prevPos, const 
 			}
 			// X方向の衝突判定
 			if (prevOverlapY) {
-				// X軸で押し戻す
+				// 重いブロックを石エレメントで押している場合
+				if (block->GetType() == BlockType::Heavy && playerElement == ElementType::Stone && std::abs(moveX) > epsilon) {
+					// 押す方向
+					const float direction = (moveX > 0.0f) ? 1.0f : -1.0f;
+					// 重いブロックの移動先
+					const float newBlockX = blockPos.x + moveX;
+
+					bool canMove = true;
+					// 移動先に別のブロックがないか確認
+					for (size_t checkRow = 0; checkRow < blocks_.size(); ++checkRow) {
+						for (size_t checkColumn = 0; checkColumn < blocks_[checkRow].size(); ++checkColumn) {
+                            Block* otherBlock = blocks_[checkRow][checkColumn].get();
+
+							if (otherBlock == nullptr || !otherBlock->IsActive() || otherBlock == block || otherBlock->IsGoal()) {
+								continue;
+							}
+
+							const Vector3 otherPos = otherBlock->GetPosition();
+							const Vector3 otherHalf = otherBlock->GetHalfSize();
+							// 移動先で重なるか確認
+							const bool overlapOtherX = std::abs(newBlockX - otherPos.x) < blockHalf.x + otherHalf.x;
+							const bool overlapOtherY = std::abs(blockPos.y - otherPos.y) < blockHalf.y + otherHalf.y;
+							const bool overlapOtherZ = std::abs(blockPos.z - otherPos.z) < blockHalf.z + otherHalf.z;
+
+							if (overlapOtherX && overlapOtherY && overlapOtherZ) {
+								canMove = false;
+								break;
+							}
+						}
+
+						if (!canMove) {
+							break;
+						}
+					}
+					// 移動可能なら重いブロックを動かす
+					if (canMove) {
+
+						Vector3 newPosition = blockPos;
+						newPosition.x = newBlockX;
+
+						block->SetPosition(newPosition);
+						//重いブロックが移動した
+						hasMovedHeavyBlock_ = true;
+						// プレイヤーもブロックに接した位置に調整
+						if (direction > 0.0f) {
+							pos.x = newBlockX - blockHalf.x - playerHalf.x;
+						} else {
+							pos.x = newBlockX + blockHalf.x + playerHalf.x;
+						}
+
+						continue;
+					}
+				}
+				// 押せない場合、または通常ブロックの場合は押し戻す
 				if (pos.x > blockPos.x) {
 					pos.x = blockPos.x + blockHalf.x + playerHalf.x;
 				} else {
@@ -515,6 +560,11 @@ bool MapChip::ResolveFireCollision(Player& player) {
 }
 // CSV保存
 bool MapChip::SaveCSV(const std::string& csvPath) {
+	//重いブロックを動かした場合は保存しない
+	if (hasMovedHeavyBlock_) {
+		return false;
+	}
+
 	std::ofstream file(csvPath);
 
 	if (!file.is_open()) {
@@ -618,9 +668,10 @@ bool MapChip::LoadCSV(const std::string& csvPath) {
 			// 5: 網目状ブロック
 			// 6: 火のギミック
 			// 7: 砕ける石
+			// 8:重いブロック
 			// 7001～7999: スイッチ
 			// 8001～8999: ドア
-			bool isValidValue = (value >= 0 && value <= 7) || (value >= 7001 && value <= 7999) || (value >= 8001 && value <= 8999);
+			bool isValidValue = (value >= 0 && value <= 8) || (value >= 7001 && value <= 7999) || (value >= 8001 && value <= 8999);
 
 			if (!isValidValue) {
 				return false;
@@ -667,12 +718,14 @@ bool MapChip::LoadCSV(const std::string& csvPath) {
 		// 通常サイズのブロックと共存できない
 		int value = newMapData[row][column];
 
-		if (value == 1 || value == 2 || value == 4 || value == 5 || value == 7) {
+		if (value == 1 || value == 2 || value == 4 || value == 5 || value == 7 || value == 8) {
 			return false;
 		}
 	}
 	// CSV読み込み成功。マップデータを更新
 	mapData_ = std::move(newMapData);
+	// 重いブロックを押したフラグをリセット
+	hasMovedHeavyBlock_ = false;
 	// CSV読み込み時はマップ全体を再構築
 	blocks_.clear();
 	fires_.clear();
@@ -738,7 +791,7 @@ bool MapChip::SetCell(int row, int column, int value) {
 		return false;
 	}
 	// 値の範囲チェック
-	bool isValidValue = (value >= 0 && value <= 7) || (value >= 7001 && value <= 7999) || (value >= 8001 && value <= 8999);
+	bool isValidValue = (value >= 0 && value <= 8) || (value >= 7001 && value <= 7999) || (value >= 8001 && value <= 8999);
 
 	if (!isValidValue) {
 		return false;
@@ -947,6 +1000,9 @@ void MapChip::UpdateBlock(int row, int column) {
 	} else if (value == 7) {
 	    // 砕ける石
 		type = BlockType::Breakable;
+	} else if (value == 8) {
+		// 重いブロック
+		type = BlockType::Heavy;
 	}
 	else {
 		return;

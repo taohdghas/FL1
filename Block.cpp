@@ -9,6 +9,7 @@ Model* Block::burnableModel_ = nullptr;
 Model* Block::goalModel_ = nullptr;
 Model* Block::meshModel_ = nullptr;
 Model* Block::breakableModel_ = nullptr;
+Model* Block::heavyModel_ = nullptr;
 
 Block::~Block() {}
 //初期化
@@ -37,6 +38,11 @@ void Block::Initialize(const Vector3& position, bool isGoal, BlockType type,Vect
 	if (breakableModel_ == nullptr) {
 		breakableModel_ = Model::CreateFromOBJ("breakable");
 	}
+	// 重いブロック
+	if (heavyModel_ == nullptr) {
+		heavyModel_ = Model::CreateFromOBJ("cube");
+	}
+
 
 	worldTransform_.Initialize();
 	// 見た目は元のサイズのまま
@@ -56,11 +62,13 @@ void Block::FinalizeModels() {
 	delete meshModel_;
 	delete goalModel_;
 	delete breakableModel_;
+	delete heavyModel_;
 	normalModel_ = nullptr;
 	burnableModel_ = nullptr;
 	meshModel_ = nullptr;
 	goalModel_ = nullptr;
 	breakableModel_ = nullptr;
+	heavyModel_ = nullptr;
 }
 // 更新
 void Block::Update() {
@@ -92,6 +100,9 @@ void Block::Draw(const Camera& camera) {
 		break;
 	case BlockType::Breakable: //砕ける石
 		drawModel = breakableModel_;
+		break;
+	case BlockType::Heavy: // 重いブロック
+		drawModel = heavyModel_;
 		break;
 	}
 	if (drawModel != nullptr) {

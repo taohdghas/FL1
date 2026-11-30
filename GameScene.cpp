@@ -334,7 +334,20 @@ void GameScene::DrawMapEditor() {
 			message_ = "Saved successfully.";
 		} else {
 			message_ = "Failed to save CSV.";
+			// 保存に失敗した場合はポップアップを表示
+			ImGui::OpenPopup("Save Error");
 		}
+	}
+
+	if (ImGui::BeginPopupModal("Save Error", nullptr, ImGuiWindowFlags_AlwaysAutoResize)) {
+		ImGui::Text("Cannot save while a Heavy Block has moved.");
+		ImGui::Text("Please reload the map.");
+
+		if (ImGui::Button("OK")) {
+			ImGui::CloseCurrentPopup();
+		}
+
+		ImGui::EndPopup();
 	}
 
 	ImGui::SameLine();
@@ -410,6 +423,10 @@ void GameScene::DrawMapEditor() {
 	// 砕ける石
 	if (ImGui::Selectable("Breakable Block", selectedCellType_ == 10)) {
 		selectedCellType_ = 10;
+	}
+	// 重いブロック
+	if (ImGui::Selectable("Heavy Block", selectedCellType_ == 11)) {
+		selectedCellType_ = 11;
 	}
 
 	ImGui::Separator();
@@ -505,6 +522,8 @@ void GameScene::DrawMapEditor() {
 						placeValue = 8000 + selectedGroupId_;
 					} else if (selectedCellType_ == 10) {
 						placeValue = 7;
+					} else if (selectedCellType_ == 11) {
+						placeValue = 8;
 					}
 
 					int currentCell = mapChip_.GetCell(mouseRow, mouseColumn);
@@ -565,6 +584,10 @@ void GameScene::DrawMapEditor() {
 				case 7:
 					color = IM_COL32(110, 90, 70, 255);
 					label = "R";
+					break;
+				case 8:
+					color = IM_COL32(90, 100, 115, 255);
+					label = "H";
 					break;
 				}
 

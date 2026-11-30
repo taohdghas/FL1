@@ -87,4 +87,6 @@ private:
 	bool hasPlayerSpawnPosition_ = false;
 	// 終点が存在するか
 	bool hasGoal_ = false;
+	//重いブロックが移動したか
+	bool hasMovedHeavyBlock_ = false;
 };
