@@ -64,6 +64,9 @@ private:
 	void UpdateBlock(int row, int column);
 	// CSVのプレイヤー開始位置を調べる
 	void UpdatePlayerSpawnPosition();
+	// 重いブロックが移動したかを更新
+	void UpdateHeavyBlocks();
+
 private:
 	// マップデータ
 	std::vector<std::vector<int>> mapData_;
@@ -87,4 +90,6 @@ private:
 	bool hasPlayerSpawnPosition_ = false;
 	// 終点が存在するか
 	bool hasGoal_ = false;
+	//重いブロックが移動したか
+	bool hasMovedHeavyBlock_ = false;
 };

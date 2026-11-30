@@ -43,11 +43,16 @@ void Player::Update() {
 
 	Input* input = Input::GetInstance();
 
+	//石属性による移動速度の調整
+	float currentMoveSpeed = moveSpeed_;
+	if (currentElement_ == ElementType::Stone) {
+		currentMoveSpeed *= 0.7f;
+	}
 	if (input->PushKey(DIK_A) || input->PushKey(DIK_LEFT)) {
-		position_.x -= moveSpeed_;
+		position_.x -= currentMoveSpeed;
 	}
 	if (input->PushKey(DIK_D) || input->PushKey(DIK_RIGHT)) {
-		position_.x += moveSpeed_;
+		position_.x += currentMoveSpeed;
 	}
 	// 地面に接地しているときとプレイヤーが水状態でない場合にジャンプ可能
 	if (isGrounded_ && currentElement_ != ElementType::Water && currentElement_ != ElementType::Gas && input->TriggerKey(DIK_SPACE)) {
