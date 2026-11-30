@@ -50,7 +50,7 @@ void MapChip::Draw(const Camera& camera) {
 			}
 		}
 	}
-	//小ブロック描画
+	// 小ブロック描画
 	for (auto& row : smallBlocks_) {
 		for (auto& cell : row) {
 			for (auto& block : cell) {
@@ -90,7 +90,7 @@ void MapChip::ResolvePlayerCollision(Player& player) {
 	CorrectMeshGapPosition(pos, prevPos, playerHalf);
 	// Blockとの衝突判定
 	ResolveBlockCollision(pos, prevPos, playerHalf, playerElement, moveY, newVerticalVelocity, grounded);
-	//小ブロックとの衝突判定
+	// 小ブロックとの衝突判定
 	ResolveSmallBlockCollision(pos, prevPos, playerHalf, moveY, newVerticalVelocity, grounded);
 	// Doorとの衝突判定
 	ResolveDoorCollision(pos, prevPos, playerHalf, newVerticalVelocity, grounded);
@@ -224,6 +224,8 @@ void MapChip::ResolveBlockCollision(Vector3& pos, const Vector3& prevPos, const 
 
 			const Vector3 blockPos = block->GetPosition();
 			const Vector3 blockHalf = block->GetHalfSize();
+			// 砕ける石かどうか
+			const bool isBreakableStone = (mapData_[row][column] == 7);
 			// 現在位置での重なり判定
 			const bool overlapX = std::abs(pos.x - blockPos.x) < (playerHalf.x + blockHalf.x);
 			const bool overlapY = std::abs(pos.y - blockPos.y) < (playerHalf.y + blockHalf.y);
@@ -242,6 +244,21 @@ void MapChip::ResolveBlockCollision(Vector3& pos, const Vector3& prevPos, const 
 			if (playerElement == ElementType::Gas && block->GetType() == BlockType::Mesh) {
 
 				continue;
+			}
+			// 石エレメントを接続している場合
+			if (isBreakableStone && playerElement == ElementType::Stone) {
+
+				const float blockTop = blockPos.y + blockHalf.y;
+				// プレイヤーの足元
+				const float playerBottom = pos.y - playerHalf.y;
+				// 石の上に乗っているか
+				const bool standingOnTop = std::abs(playerBottom - blockTop) < 0.01f;
+				// 石の上に乗っている場合は破壊
+				if (overlapX && overlapZ && standingOnTop) {
+					blocks_[row][column].reset();
+					mapData_[row][column] = 0;
+					continue;
+				}
 			}
 			// 縦方向の隙間を通過中か確認
 			const float moveX = pos.x - prevPos.x;
@@ -267,7 +284,6 @@ void MapChip::ResolveBlockCollision(Vector3& pos, const Vector3& prevPos, const 
 						const bool isSideBlock = static_cast<int>(column) == candidateColumn - 1 || static_cast<int>(column) == candidateColumn + 1;
 						// 左右に挟まれた空きマスなら衝突を無視
 						if (centerIsEmpty && leftIsSolid && rightIsSolid && isSideBlock) {
-
 							continue;
 						}
 					}
@@ -290,6 +306,15 @@ void MapChip::ResolveBlockCollision(Vector3& pos, const Vector3& prevPos, const 
 			}
 			// 着地
 			if (hitFloor) {
+				// 石エレメントで砕ける石に着地した場合
+				if (mapData_[row][column] == 7 && playerElement == ElementType::Stone) {
+					// 石を破壊
+					blocks_[row][column].reset();
+					mapData_[row][column] = 0;
+
+					continue;
+				}
+
 				pos.y = blockTop + playerHalf.y;
 				newVerticalVelocity = 0.0f;
 				grounded = true;
@@ -297,7 +322,6 @@ void MapChip::ResolveBlockCollision(Vector3& pos, const Vector3& prevPos, const 
 			}
 			// X方向の衝突判定
 			if (prevOverlapY) {
-
 				// X軸で押し戻す
 				if (pos.x > blockPos.x) {
 					pos.x = blockPos.x + blockHalf.x + playerHalf.x;
@@ -596,9 +620,10 @@ bool MapChip::LoadCSV(const std::string& csvPath) {
 			// 4: 燃えるブロック
 			// 5: 網目状ブロック
 			// 6: 火のギミック
+			// 7: 砕ける石
 			// 7001～7999: スイッチ
 			// 8001～8999: ドア
-			bool isValidValue = (value >= 0 && value <= 6) || (value >= 7001 && value <= 7999) || (value >= 8001 && value <= 8999);
+			bool isValidValue = (value >= 0 && value <= 7) || (value >= 7001 && value <= 7999) || (value >= 8001 && value <= 8999);
 
 			if (!isValidValue) {
 				return false;
@@ -645,7 +670,7 @@ bool MapChip::LoadCSV(const std::string& csvPath) {
 		// 通常サイズのブロックと共存できない
 		int value = newMapData[row][column];
 
-		if (value == 1 || value == 2 || value == 4 || value == 5) {
+		if (value == 1 || value == 2 || value == 4 || value == 5 || value == 7) {
 			return false;
 		}
 	}
@@ -716,7 +741,7 @@ bool MapChip::SetCell(int row, int column, int value) {
 		return false;
 	}
 	// 値の範囲チェック
-	bool isValidValue = (value >= 0 && value <= 6) || (value >= 7001 && value <= 7999) || (value >= 8001 && value <= 8999);
+	bool isValidValue = (value >= 0 && value <= 7) || (value >= 7001 && value <= 7999) || (value >= 8001 && value <= 8999);
 
 	if (!isValidValue) {
 		return false;
@@ -922,7 +947,11 @@ void MapChip::UpdateBlock(int row, int column) {
 	} else if (value == 5) {
 		// 網目状ブロック
 		type = BlockType::Mesh;
-	} else {
+	} else if (value == 7) {
+	    // 砕ける石
+		type = BlockType::Normal;
+	}
+	else {
 		return;
 	}
 	// 既存ブロックの種類とゴール判定が同じなら何もしない
