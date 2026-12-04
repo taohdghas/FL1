@@ -1,15 +1,15 @@
 #pragma once
 #include "Scene.h"
+#include "SceneType.h"
 #include <memory>
-
-enum class SceneType { Title, Tutorial, Select, Game, End };
 
 class SceneManager {
 public:
-	void Initialize(); // 初期化
-	void Finalize();   // 終了
-	void Update();     // 更新
-	void Draw();       // 描画
+	void Initialize();
+	void Finalize();
+	void Update();
+	void Draw();
+
 	// シーンを変更
 	void ChangeScene(SceneType sceneType);
 

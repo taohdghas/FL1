@@ -179,10 +179,12 @@ xcopy "$(ProjectDir)..\External\KamataEngine\shaders" "$(ProjectDir)Resources\En
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="Block.cpp" />
+    <ClCompile Include="Clear.cpp" />
     <ClCompile Include="Door.cpp" />
     <ClCompile Include="ElementSystem.cpp" />
     <ClCompile Include="ElementUI.cpp" />
     <ClCompile Include="EndScene.cpp" />
+    <ClCompile Include="Fail.cpp" />
     <ClCompile Include="Fire.cpp" />
     <ClCompile Include="GameScene.cpp" />
     <ClCompile Include="main.cpp" />
@@ -199,15 +201,18 @@ xcopy "$(ProjectDir)..\External\KamataEngine\shaders" "$(ProjectDir)Resources\En
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Block.h" />
+    <ClInclude Include="Clear.h" />
     <ClInclude Include="Door.h" />
     <ClInclude Include="ElementSystem.h" />
     <ClInclude Include="ElementType.h" />
     <ClInclude Include="ElementUI.h" />
     <ClInclude Include="EndScene.h" />
+    <ClInclude Include="Fail.h" />
     <ClInclude Include="Fire.h" />
     <ClInclude Include="GameScene.h" />
     <ClInclude Include="MapChip.h" />
     <ClInclude Include="MyMath.h" />
+    <ClInclude Include="SceneType.h" />
     <ClInclude Include="Switch.h" />
     <ClInclude Include="TutorialScene.h" />
     <ClInclude Include="UI.h" />
