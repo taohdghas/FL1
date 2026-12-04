@@ -3,10 +3,11 @@
 #include "GameScene.h"
 #include "SelectScene.h"
 #include "TitleScene.h"
+#include "TutorialScene.h" 
 
 // 初期化
 void SceneManager::Initialize() {
-	currentScene_ = CreateScene(SceneType::Game);
+	currentScene_ = CreateScene(SceneType::Title); 
 
 	if (currentScene_) {
 		currentScene_->SetSceneManager(this);
@@ -59,6 +60,9 @@ std::unique_ptr<Scene> SceneManager::CreateScene(SceneType sceneType) {
 	switch (sceneType) {
 	case SceneType::Title:
 		return std::make_unique<TitleScene>();
+
+	case SceneType::Tutorial:
+		return std::make_unique<TutorialScene>();
 
 	case SceneType::Select:
 		return std::make_unique<SelectScene>();

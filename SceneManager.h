@@ -2,7 +2,7 @@
 #include "Scene.h"
 #include <memory>
 
-enum class SceneType { Title, Select, Game, End };
+enum class SceneType { Title, Tutorial, Select, Game, End };
 
 class SceneManager {
 public:
@@ -19,6 +19,6 @@ private:
 
 private:
 	std::unique_ptr<Scene> currentScene_;
-	SceneType nextScene_ = SceneType::Game;
+	SceneType nextScene_ = SceneType::Title;
 	bool isSceneChangeRequested_ = false;
 };

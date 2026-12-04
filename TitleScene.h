@@ -1,5 +1,8 @@
 #pragma once
 #include "Scene.h"
+#include <KamataEngine.h>
+
+using namespace KamataEngine;
 
 class TitleScene : public Scene {
 public:
@@ -7,4 +10,9 @@ public:
 	void Finalize() override;
 	void Update() override;
 	void Draw() override;
+
+private:
+	Sprite* titlespace_ = nullptr; 
+	Sprite* titleLogo_ = nullptr;  
+	Sprite* startHint_ = nullptr;  
 };
