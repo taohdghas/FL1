@@ -1,32 +1,40 @@
 #include "SceneManager.h"
+
+#include "Clear.h"
 #include "EndScene.h"
+#include "Fail.h"
 #include "GameScene.h"
 #include "SelectScene.h"
 #include "TitleScene.h"
-#include "TutorialScene.h" 
+#include "TutorialScene.h"
 
 // 初期化
 void SceneManager::Initialize() {
-	currentScene_ = CreateScene(SceneType::Title); 
+	currentScene_ = CreateScene(SceneType::Title);
 
 	if (currentScene_) {
 		currentScene_->SetSceneManager(this);
 		currentScene_->Initialize();
 	}
 }
+
 // 終了
 void SceneManager::Finalize() {
 	if (currentScene_) {
 		currentScene_->Finalize();
 		currentScene_.reset();
 	}
+
+	isSceneChangeRequested_ = false;
 }
+
 // 更新
 void SceneManager::Update() {
 	if (currentScene_) {
 		currentScene_->Update();
 	}
-	// Updateが終わってからシーンを切り替える
+
+	// Update終了後にシーンを切り替える
 	if (isSceneChangeRequested_) {
 		isSceneChangeRequested_ = false;
 
@@ -43,13 +51,15 @@ void SceneManager::Update() {
 		}
 	}
 }
+
 // 描画
 void SceneManager::Draw() {
 	if (currentScene_) {
 		currentScene_->Draw();
 	}
 }
-// シーン変更
+
+// シーン変更要求
 void SceneManager::ChangeScene(SceneType sceneType) {
 	nextScene_ = sceneType;
 	isSceneChangeRequested_ = true;
@@ -72,7 +82,14 @@ std::unique_ptr<Scene> SceneManager::CreateScene(SceneType sceneType) {
 
 	case SceneType::End:
 		return std::make_unique<EndScene>();
-	}
 
-	return nullptr;
+	case SceneType::Clear:
+		return std::make_unique<Clear>();
+
+	case SceneType::Fail:
+		return std::make_unique<Fail>();
+
+	default:
+		return nullptr;
+	}
 }

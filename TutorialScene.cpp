@@ -20,7 +20,7 @@ void TutorialScene::Update() {
 	
 	if (Input::GetInstance()->TriggerKey(DIK_SPACE)) {
 		if (sceneManager_) {
-			sceneManager_->ChangeScene(SceneType::Game);
+			sceneManager_->ChangeScene(SceneType::Select);
 		}
 	}
 }

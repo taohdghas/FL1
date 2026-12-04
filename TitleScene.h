@@ -1,4 +1,5 @@
 #pragma once
+#include "Fader.h"
 #include "Scene.h"
 #include <KamataEngine.h>
 
@@ -12,7 +13,13 @@ public:
 	void Draw() override;
 
 private:
-	Sprite* titlespace_ = nullptr; 
-	Sprite* titleLogo_ = nullptr;  
-	Sprite* startHint_ = nullptr;  
+	Sprite* titlespace_ = nullptr;
+	Sprite* titleLogo_ = nullptr;
+	Sprite* startHint_ = nullptr;
+
+	Fader fader;
+	std::chrono::high_resolution_clock::time_point prevTime_;
+	float getDeltaTime();
+
+	bool isPush = false;
 };
