@@ -10,14 +10,38 @@ Model* Block::goalModel_ = nullptr;
 Model* Block::meshModel_ = nullptr;
 Model* Block::breakableModel_ = nullptr;
 Model* Block::heavyModel_ = nullptr;
+Model* Block::oneWayModel_ = nullptr;
 
 Block::~Block() {}
 //初期化
-void Block::Initialize(const Vector3& position, bool isGoal, BlockType type,Vector3 scale) {
+void Block::Initialize(const Vector3& position, bool isGoal, BlockType type,Vector3 scale,OneWayDirection direction) {
 	position_ = position;
 	type_ = type;
+	oneWayDirection_ = direction;
 	isActive_ = true;
     isGoal_ = isGoal;
+
+	// 一方向ブロックの矢印方向
+	if (type_ == BlockType::OneWay) {
+		switch (oneWayDirection_) {
+		case OneWayDirection::Up:
+			worldTransform_.rotation_.z = -1.5707963f; 
+			break;
+
+		case OneWayDirection::Right:
+			worldTransform_.rotation_.z = 0.0f;
+			break;
+
+		case OneWayDirection::Down:
+			worldTransform_.rotation_.z = -3.1415926f;
+			break;
+
+		case OneWayDirection::Left:
+			worldTransform_.rotation_.z = 1.5707963f;
+			break;
+		}
+	}
+
     // 通常
     if (normalModel_ == nullptr) {
         normalModel_ = Model::CreateFromOBJ("cube");
@@ -42,7 +66,10 @@ void Block::Initialize(const Vector3& position, bool isGoal, BlockType type,Vect
 	if (heavyModel_ == nullptr) {
 		heavyModel_ = Model::CreateFromOBJ("cube");
 	}
-
+	//一方向ブロック
+	if (oneWayModel_ == nullptr) {
+		oneWayModel_ = Model::CreateFromOBJ("oneway");
+	}
 
 	worldTransform_.Initialize();
 	// 見た目は元のサイズのまま
@@ -63,12 +90,14 @@ void Block::FinalizeModels() {
 	delete goalModel_;
 	delete breakableModel_;
 	delete heavyModel_;
+	delete oneWayModel_;
 	normalModel_ = nullptr;
 	burnableModel_ = nullptr;
 	meshModel_ = nullptr;
 	goalModel_ = nullptr;
 	breakableModel_ = nullptr;
 	heavyModel_ = nullptr;
+	oneWayModel_ = nullptr;
 }
 // 更新
 void Block::Update() {
@@ -103,6 +132,9 @@ void Block::Draw(const Camera& camera) {
 		break;
 	case BlockType::Heavy: // 重いブロック
 		drawModel = heavyModel_;
+		break;
+	case BlockType::OneWay: // 一方向ブロック
+		drawModel = oneWayModel_;
 		break;
 	}
 	if (drawModel != nullptr) {

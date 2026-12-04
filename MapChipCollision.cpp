@@ -200,6 +200,40 @@ void MapChip::ResolveBlockCollision(Vector3& pos, const Vector3& prevPos, const 
 			const bool hitCeiling = moveY > 0.0f && (prevPos.y + playerHalf.y <= blockBottom + epsilon) && (pos.y + playerHalf.y > blockBottom);
 			// 上から落下してブロックの上面に着地
 			const bool hitFloor = moveY < 0.0f && (prevPos.y - playerHalf.y >= blockTop - epsilon) && (pos.y - playerHalf.y < blockTop);
+
+			// 一方向ブロックの衝突判定
+			if (block->GetType() == BlockType::OneWay) {
+
+				bool canPass = false;
+
+				switch (block->GetOneWayDirection()) {
+
+				case OneWayDirection::Up:
+					// 下から上へ通過
+					canPass = moveY > epsilon && prevPos.y + playerHalf.y <= blockBottom + epsilon;
+					break;
+
+				case OneWayDirection::Down:
+					// 上から下へ通過
+					canPass = moveY < -epsilon && prevPos.y - playerHalf.y >= blockTop - epsilon;
+					break;
+
+				case OneWayDirection::Right:
+					// 左から右へ通過
+					canPass = moveX > epsilon && prevPos.x + playerHalf.x <= blockPos.x - blockHalf.x + epsilon;
+					break;
+
+				case OneWayDirection::Left:
+					// 右から左へ通過
+					canPass = moveX < -epsilon && prevPos.x - playerHalf.x >= blockPos.x + blockHalf.x - epsilon;
+					break;
+				}
+
+				if (canPass) {
+					continue;
+				}
+			}
+
 			// 頭打ち
 			if (hitCeiling) {
 				pos.y = blockBottom - playerHalf.y;

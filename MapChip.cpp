@@ -204,9 +204,13 @@ bool MapChip::LoadCSV(const std::string& csvPath) {
 			// 6: 火のギミック
 			// 7: 砕ける石
 			// 8:重いブロック
+			// 9: 一方向ブロック(上)
+			// 10: 一方向ブロック(下)
+			// 11: 一方向ブロック(左)
+			// 12: 一方向ブロック(右)
 			// 7001～7999: スイッチ
 			// 8001～8999: ドア
-			bool isValidValue = (value >= 0 && value <= 8) || (value >= 7001 && value <= 7999) || (value >= 8001 && value <= 8999);
+			bool isValidValue = (value >= 0 && value <= 12) || (value >= 7001 && value <= 7999) || (value >= 8001 && value <= 8999);
 
 			if (!isValidValue) {
 				return false;
@@ -253,7 +257,8 @@ bool MapChip::LoadCSV(const std::string& csvPath) {
 		// 通常サイズのブロックと共存できない
 		int value = newMapData[row][column];
 
-		if (value == 1 || value == 2 || value == 4 || value == 5 || value == 7 || value == 8) {
+		if (value == 1 || value == 2 || value == 4 || value == 5 || value == 7 || value == 8
+			|| value == 9 || value == 10 || value == 11 || value == 12) {
 			return false;
 		}
 	}
@@ -484,23 +489,28 @@ bool MapChip::GetPlayerSpawnPosition(Vector3& position) {
 void MapChip::UpdateBlock(int row, int column) {
 
 	const int value = mapData_[row][column];
+
 	// 範囲チェック
 	blocks_[row][column].reset();
 	fires_[row][column].reset();
 	switches_[row][column].reset();
 	doors_[row][column].reset();
+
 	// 空きマスまたはプレイヤー開始位置
 	if (value == 0 || value == 3) {
 		return;
 	}
+
 	// マスの位置を計算
 	Vector3 position{static_cast<float>(column) * blockSize_, static_cast<float>(static_cast<int>(mapData_.size()) - 1 - row) * blockSize_, 0.0f};
+
 	// 火のギミックを生成
 	if (value == 6) {
 		fires_[row][column] = std::make_unique<Fire>();
 		fires_[row][column]->Initialize(position, blockSize_);
 		return;
 	}
+
 	// スイッチ
 	if (value >= 7001 && value <= 7999) {
 		int groupId = value - 7000;
@@ -508,6 +518,7 @@ void MapChip::UpdateBlock(int row, int column) {
 		switches_[row][column]->Initialize(position, groupId, blockSize_);
 		return;
 	}
+
 	// ドア
 	if (value >= 8001 && value <= 8999) {
 		int groupId = value - 8000;
@@ -515,8 +526,10 @@ void MapChip::UpdateBlock(int row, int column) {
 		doors_[row][column]->Initialize(position, groupId, blockSize_);
 		return;
 	}
+
 	// ブロックの種類とゴール判定を決定
 	BlockType type = BlockType::Normal;
+	OneWayDirection direction = OneWayDirection::Up;
 	bool isGoal = false;
 
 	if (value == 1) {
@@ -533,24 +546,34 @@ void MapChip::UpdateBlock(int row, int column) {
 		// 網目状ブロック
 		type = BlockType::Mesh;
 	} else if (value == 7) {
-	    // 砕ける石
+		// 砕ける石
 		type = BlockType::Breakable;
 	} else if (value == 8) {
 		// 重いブロック
 		type = BlockType::Heavy;
-	}
-	else {
-		return;
-	}
-	// 既存ブロックの種類とゴール判定が同じなら何もしない
-	if (blocks_[row][column] && blocks_[row][column]->GetType() == type && blocks_[row][column]->IsGoal() == isGoal) {
+	} else if (value == 9) {
+		// 一方向ブロック（上）
+		type = BlockType::OneWay;
+		direction = OneWayDirection::Up;
+	} else if (value == 10) {
+		// 一方向ブロック（下）
+		type = BlockType::OneWay;
+		direction = OneWayDirection::Down;
+	} else if (value == 11) {
+		// 一方向ブロック（左）
+		type = BlockType::OneWay;
+		direction = OneWayDirection::Left;
+	} else if (value == 12) {
+		// 一方向ブロック（右）
+		type = BlockType::OneWay;
+		direction = OneWayDirection::Right;
+	} else {
 		return;
 	}
 
-	// 種類が違う場合は作り直す
-	blocks_[row][column].reset();
+	// ブロックを生成
 	blocks_[row][column] = std::make_unique<Block>();
-	blocks_[row][column]->Initialize(position, isGoal, type);
+	blocks_[row][column]->Initialize(position, isGoal, type, {1.0f, 1.0f, 1.0f}, direction);
 }
 // プレイヤー開始位置を更新
 void MapChip::UpdatePlayerSpawnPosition() {
