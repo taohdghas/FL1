@@ -47,6 +47,9 @@ private:
 	    "Resources/mapdata/stage2.csv",
 	    "Resources/mapdata/stage3.csv",
 	    "Resources/mapdata/stage4.csv",
+		"Resources/mapdata/stage5.csv", 
+		"Resources/mapdata/stage6.csv",
+		"Resources/mapdata/stage7.csv",
 	};
 	int currentStageIndex_ = 0;
 	// クリア処理の多重発火防止

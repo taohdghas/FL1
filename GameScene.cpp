@@ -6,7 +6,7 @@
 
 void GameScene::Initialize() {
 	// カメラの初期化
-	camera_.translation_ = {20.0f, 11.1f, -30.0f};
+	camera_.translation_ = {21.9f, 11.5f, -31.0f};
 	camera_.Initialize();
 	// ステージ管理初期化
 	currentStageIndex_ = 0;
