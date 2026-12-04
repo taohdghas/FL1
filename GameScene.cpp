@@ -6,7 +6,7 @@
 
 void GameScene::Initialize() {
 	// カメラの初期化
-	camera_.translation_ = {20.0f, 11.1f, -30.0f};
+	camera_.translation_ = {21.9f, 11.5f, -31.0f};
 	camera_.Initialize();
 	// ステージ管理初期化
 	currentStageIndex_ = 0;
@@ -56,8 +56,8 @@ void GameScene::Initialize() {
 	// 各エレメントを登録
 	elementUI_->AddPanel(ElementType::Fire, "fire_element_panel.png", {200.0f, 660.0f}, {100.0f, 100.0f});
 	elementUI_->AddPanel(ElementType::Water, "water_element_panel.png", {400.0f, 660.0f}, {100.0f, 100.0f});
-	elementUI_->AddPanel(ElementType::Electric, "elec_element_panel.png", {600.0f, 660.0f}, {100.0f, 100.0f});
-	elementUI_->AddPanel(ElementType::Gas, "gas_element_panel.png", {800.0f, 660.0f}, {100.0f, 100.0f});
+	elementUI_->AddPanel(ElementType::Gas, "gas_element_panel.png", {600.0f, 660.0f}, {100.0f, 100.0f});
+	elementUI_->AddPanel(ElementType::Electric, "elec_element_panel.png", {800.0f, 660.0f}, {100.0f, 100.0f});
 	elementUI_->AddPanel(ElementType::Stone, "stone_element_panel.png", {1000.0f, 660.0f}, {100.0f, 100.0f});
 }
 // 終了
