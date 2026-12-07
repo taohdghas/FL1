@@ -720,3 +720,41 @@ void MapChip::UpdateHeavyBlocks() {
 		}
 	}
 }
+// 砕ける石のトリガー判定
+void MapChip::UpdateBreakableTrigger(const Vector3& pos, const Vector3& playerHalf, ElementType playerElement, bool grounded) {
+	// 石エレメントで接地している時だけ
+	if (playerElement != ElementType::Stone || !grounded) {
+		return;
+	}
+	// 足元が上面に接しているとみなす許容値
+	const float footTolerance = 0.05f;
+	const float playerBottom = pos.y - playerHalf.y;
+
+	for (size_t row = 0; row < blocks_.size(); ++row) {
+		for (size_t column = 0; column < blocks_[row].size(); ++column) {
+
+			Block* block = blocks_[row][column].get();
+
+			if (block == nullptr || !block->IsActive()) {
+				continue;
+			}
+			if (block->GetType() != BlockType::Breakable) {
+				continue;
+			}
+			// ブロックの位置と半サイズを取得
+			const Vector3 blockPos = block->GetPosition();
+			const Vector3 blockHalf = block->GetHalfSize();
+			// X・Z方向に少しでも重なっているか
+			const bool overlapX = std::abs(pos.x - blockPos.x) < (playerHalf.x + blockHalf.x);
+			const bool overlapZ = std::abs(pos.z - blockPos.z) < (playerHalf.z + blockHalf.z);
+			if (!overlapX || !overlapZ) {
+				continue;
+			}
+			// 足元がブロック上面付近にあるか
+			const float blockTop = blockPos.y + blockHalf.y;
+			if (std::abs(playerBottom - blockTop) <= footTolerance) {
+				block->StartBreaking();
+			}
+		}
+	}
+}
