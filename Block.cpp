@@ -10,12 +10,14 @@ Model* Block::goalModel_ = nullptr;
 Model* Block::meshModel_ = nullptr;
 Model* Block::breakableModel_ = nullptr;
 Model* Block::heavyModel_ = nullptr;
+Model* Block::onewayModel_ = nullptr;
 
 Block::~Block() {}
 //初期化
-void Block::Initialize(const Vector3& position, bool isGoal, BlockType type,Vector3 scale) {
+void Block::Initialize(const Vector3& position, bool isGoal, BlockType type, Vector3 scale, OneWayDirection direction) {
 	position_ = position;
 	type_ = type;
+	direction_ = direction;
 	isActive_ = true;
     isGoal_ = isGoal;
     // 通常
@@ -31,7 +33,7 @@ void Block::Initialize(const Vector3& position, bool isGoal, BlockType type,Vect
         meshModel_ = Model::CreateFromOBJ("mesh");
 	}
     // ゴール
-    if (isGoal_) {
+	if (isGoal_ && goalModel_ == nullptr) {
         goalModel_ = Model::CreateFromOBJ("cube");
     }
 	// 砕ける石
@@ -42,7 +44,10 @@ void Block::Initialize(const Vector3& position, bool isGoal, BlockType type,Vect
 	if (heavyModel_ == nullptr) {
 		heavyModel_ = Model::CreateFromOBJ("heavy");
 	}
-
+	// 一方通行ブロック
+	if (onewayModel_ == nullptr) {
+		onewayModel_ = Model::CreateFromOBJ("oneway");
+	}
 
 	worldTransform_.Initialize();
 	// 見た目は元のサイズのまま
@@ -52,6 +57,24 @@ void Block::Initialize(const Vector3& position, bool isGoal, BlockType type,Vect
 	worldTransform_.TransferMatrix();
 	// 衝突判定のAABBはグリッド1マス分に合わせる
 	halfSize_ = {1.0f * scale.x, 1.0f * scale.y, 1.0f * scale.z};
+
+	if (type_ == BlockType::OneWay) {
+		const float pi = 3.14159265f;
+		switch (direction_) {
+		case OneWayDirection::Right:
+			worldTransform_.rotation_.z = pi;
+			break;
+		case OneWayDirection::Up:
+			worldTransform_.rotation_.z = -pi * 0.5f;
+			break;
+		case OneWayDirection::Left:
+			worldTransform_.rotation_.z = 0.0f;
+			break;
+		case OneWayDirection::Down:
+			worldTransform_.rotation_.z = pi * 0.5f;
+			break;
+		}
+	}
 
 	isInitialized_ = true;
 }
@@ -63,12 +86,14 @@ void Block::FinalizeModels() {
 	delete goalModel_;
 	delete breakableModel_;
 	delete heavyModel_;
+	delete onewayModel_;
 	normalModel_ = nullptr;
 	burnableModel_ = nullptr;
 	meshModel_ = nullptr;
 	goalModel_ = nullptr;
 	breakableModel_ = nullptr;
 	heavyModel_ = nullptr;
+	onewayModel_ = nullptr;
 }
 // 更新
 void Block::Update() {
@@ -104,6 +129,9 @@ void Block::Draw(const Camera& camera) {
 	case BlockType::Heavy: // 重いブロック
 		drawModel = heavyModel_;
 		break;
+	case BlockType::OneWay: // 一方通行ブロック
+		drawModel = onewayModel_;
+		break;
 	}
 	if (drawModel != nullptr) {
 		drawModel->Draw(worldTransform_, camera);
@@ -136,7 +164,8 @@ bool Block::IsBreakFinished(){
 	if (!isBreaking_) {
 		return false;
 	}
-
+	
+	// 崩壊開始時刻から経過時間を計算
 	auto now = std::chrono::steady_clock::now();
 
 	float elapsed = std::chrono::duration<float>(now - breakStartTime_).count();
