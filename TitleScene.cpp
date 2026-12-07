@@ -1,4 +1,6 @@
 #include "TitleScene.h"
+#include "SceneManager.h"
+#include "SceneType.h"
 
 using namespace KamataEngine;
 
@@ -13,54 +15,86 @@ float TitleScene::getDeltaTime() {
 	return dt.count();
 }
 
-// 初期化
 void TitleScene::Initialize() {
 	prevTime_ = std::chrono::high_resolution_clock::now();
-	title_ = Sprite::Create(titleTexture_, {0.0f, 0.0f}, {1, 1, 1, 1});
+
+	titleLogo_ = Sprite::Create(TextureManager::Load("title.png"), {640.0f, 250.0f}, {1, 1, 1, 1}, {0.5f, 0.5f});
+
+	titlespace_ = Sprite::Create(TextureManager::Load("space.png"), {640.0f, 450.0f}, {1, 1, 1, 1}, {0.5f, 0.5f});
+
+	// フェードイン開始
+	fader.setAlpha(0.0f);
 	fader.fadeIn(2.0f);
+
+	isPush = false;
+	isTuto = false;
+	isSelect = false;
 }
 
-// 終了
-void TitleScene::Finalize() {}
+void TitleScene::Finalize() {
+	delete titleLogo_;
+	titleLogo_ = nullptr;
 
-// 更新
+	delete titlespace_;
+	titlespace_ = nullptr;
+
+	delete startHint_;
+	startHint_ = nullptr;
+}
+
 void TitleScene::Update() {
 	float dt = getDeltaTime();
 	fader.update(dt);
 
-	// フェード中なら操作不可
+	// フェード中はキー入力を受け付けない
 	if (!fader.isFinished()) {
 		return;
 	}
 
-	// SPACEキーでセレクト画面へ
-	if (Input::GetInstance()->PushKey(DIK_SPACE)) {
+	// SPACEキーでチュートリアルへ
+	if (!isPush && Input::GetInstance()->TriggerKey(DIK_SPACE)) {
+		isPush = true;
+		isTuto = true;
+		fader.fadeOut(2.0f);
+	}
+
+	if (!isPush && Input::GetInstance()->TriggerKey(DIK_RETURN)) {
+		isPush = true;
+		isSelect = true;
 		fader.fadeOut(2.0f);
 	}
 
 	// フェードアウト完了後にシーン遷移
-	if (fader.isFinished() && fader.getAlpha() <= 0.0f) {
-		nextScene_ = SceneType::Select;
+	if (isPush && fader.isFinished() && fader.getAlpha() <= 0.0f) {
+		if (isTuto) {
+			sceneManager_->ChangeScene(SceneType::Tutorial);
+		}
+
+		if (isSelect) {
+			sceneManager_->ChangeScene(SceneType::Select);
+		}
 	}
 }
 
-SceneType TitleScene::GetNextScene() {
-	return nextScene_;
-}
-
-// 描画
 void TitleScene::Draw() {
-	// DirectXCommonインスタンスの取得
-	DirectXCommon* dxCommon = DirectXCommon::GetInstance();
-
-	// スプライト描画前処理
-	Sprite::PreDraw(dxCommon->GetCommandList());
+	Sprite::PreDraw();
 
 	float fade = fader.getAlpha();
 
-	title_->SetColor({1, 1, 1, fade});
-	title_->Draw();
+	if (titleLogo_) {
+		titleLogo_->SetColor({1, 1, 1, fade});
+		titleLogo_->Draw();
+	}
 
-	// スプライト描画後処理
+	if (titlespace_) {
+		titlespace_->SetColor({1, 1, 1, fade});
+		titlespace_->Draw();
+	}
+
+	if (startHint_) {
+		startHint_->SetColor({1, 1, 1, fade});
+		startHint_->Draw();
+	}
+
 	Sprite::PostDraw();
 }

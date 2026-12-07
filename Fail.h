@@ -12,11 +12,7 @@ public:
 	void Update() override;
 	void Draw() override;
 
-	// 次のシーンへ進む
-	SceneType GetNextScene() override;
-
 private:
-	SceneType nextScene_ = SceneType::None;
 	bool isPush;
 	bool isPushTitle;
 	bool isPushSelect;

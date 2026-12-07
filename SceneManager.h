@@ -10,6 +10,7 @@ public:
 	void Update();
 	void Draw();
 
+	// シーンを変更
 	void ChangeScene(SceneType sceneType);
 
 private:
@@ -18,4 +19,6 @@ private:
 
 private:
 	std::unique_ptr<Scene> currentScene_;
+	SceneType nextScene_ = SceneType::Title;
+	bool isSceneChangeRequested_ = false;
 };

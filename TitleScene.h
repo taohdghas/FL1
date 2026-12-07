@@ -1,7 +1,7 @@
 #pragma once
-#include "Scene.h"
 #include "Fader.h"
-#include "KamataEngine.h"
+#include "Scene.h"
+#include <KamataEngine.h>
 
 using namespace KamataEngine;
 
@@ -12,16 +12,16 @@ public:
 	void Update() override;
 	void Draw() override;
 
-	// 次のシーンへ進む
-	SceneType GetNextScene() override;
-
 private:
-	SceneType nextScene_ = SceneType::None;
+	Sprite* titlespace_ = nullptr;
+	Sprite* titleLogo_ = nullptr;
+	Sprite* startHint_ = nullptr;
 
 	Fader fader;
 	std::chrono::high_resolution_clock::time_point prevTime_;
 	float getDeltaTime();
 
-	Sprite* title_;
-	uint32_t titleTexture_ = TextureManager::Load("title.jpg");
+	bool isPush = false;
+	bool isTuto = false;
+	bool isSelect = false;
 };

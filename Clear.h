@@ -1,7 +1,7 @@
 #pragma once
-#include "Scene.h"
 #include "Fader.h"
 #include "KamataEngine.h"
+#include "Scene.h"
 
 using namespace KamataEngine;
 
@@ -12,11 +12,7 @@ public:
 	void Update() override;
 	void Draw() override;
 
-	// 次のシーンへ進む
-	SceneType GetNextScene() override;
-
 private:
-	SceneType nextScene_ = SceneType::None;
 	// 遷移のフラグ
 	bool isPush;
 	bool isPushTitle;
@@ -32,22 +28,15 @@ private:
 	Sprite* clear_;
 	uint32_t clearTexture_ = TextureManager::Load("uvChecker.png");
 
-
 	// 使ったエレメント数(仮)
 	int elementNum;
 
-	// 評価4段階想定(星0、１，２，３)
+	// 評価の星
 	Sprite* star_[3];
 	uint32_t starTexture_ = TextureManager::Load("star.png");
 
 	// 評価の画像への演出
-	enum class BounceState {
-		Shrink,  // 縮小
-		Expand,  // 拡大
-		Settle,  // 1より少し小さめに
-		Rebound, // 1に戻す
-		Finish   // 終わり
-	};
+	enum class BounceState { Shrink, Expand, Settle, Rebound, Finish };
 
 	BounceState bounceState_[3];
 
@@ -55,7 +44,7 @@ private:
 	Vector2 starBaseSize_[3];
 	float starScale_[3];
 	bool isStarFade[3];
-	
+
 	bool canInput_;
 	bool isStarDraw[3];
 };

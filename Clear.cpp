@@ -1,4 +1,6 @@
 #include "Clear.h"
+#include "SceneManager.h"
+#include "SceneType.h"
 
 using namespace KamataEngine;
 
@@ -26,11 +28,9 @@ void Clear::Initialize() {
 	isPushSelect = false;
 	isPushRetry = false;
 
-
 	// 画像横150px想定。大きさにより調整必要
 	for (int i = 0; i < 3; i++) {
 		star_[i] = Sprite::Create(starTexture_, {0.0f, 0.0f}, {1, 1, 1, 1});
-
 
 		starBaseSize_[i] = {150.0f, 150.0f};
 		star_[i]->SetSize(starBaseSize_[i]);
@@ -42,7 +42,6 @@ void Clear::Initialize() {
 
 		isStarDraw[i] = false;
 	}
-
 
 	star_[0]->SetAnchorPoint({1.0f, 1.0f});
 	star_[1]->SetAnchorPoint({0.5f, 1.0f});
@@ -65,7 +64,6 @@ void Clear::Update() {
 	fader.update(dt);
 	starWaitTimer += dt;
 
-	
 	// 使ったエレメント数による評価
 	if (elementNum >= 1 && elementNum <= 2) {
 		isStarDraw[0] = true;
@@ -156,7 +154,6 @@ void Clear::Update() {
 		}
 	}
 
-
 	// 演出終わったかの判定
 	canInput_ = true;
 
@@ -200,22 +197,16 @@ void Clear::Update() {
 
 	// フェードアウト完了後にシーン遷移
 	if (fader.isFinished() && fader.getAlpha() <= 0.0f) {
+
 		if (isPushTitle) {
-			nextScene_ = SceneType::Title;
-		}
-
-		if (isPushSelect) {
-			nextScene_ = SceneType::Select;
-		}
-
-		if (isPushRetry) {
-			nextScene_ = SceneType::Game;
+			sceneManager_->ChangeScene(SceneType::Title);
+		} else if (isPushSelect) {
+			sceneManager_->ChangeScene(SceneType::Select);
+		} else if (isPushRetry) {
+			sceneManager_->ChangeScene(SceneType::Game);
 		}
 	}
 }
-
-SceneType Clear::GetNextScene() { return nextScene_; }
-
 // 描画
 void Clear::Draw() {
 	// DirectXCommonインスタンスの取得
@@ -228,7 +219,6 @@ void Clear::Draw() {
 
 	clear_->SetColor({1, 1, 1, fade});
 	clear_->Draw();
-
 
 	// elementNum == 0は星の描画なし
 	for (int i = 0; i < 3; i++) {

@@ -1,4 +1,6 @@
 #include "Fail.h"
+#include "SceneManager.h"
+#include "SceneType.h"
 
 using namespace KamataEngine;
 
@@ -38,7 +40,7 @@ void Fail::Update() {
 	// フェード中なら操作不可
 	if (!fader.isFinished()) {
 		return;
-	} 
+	}
 
 	// Aキーでタイトル画面へ
 	if (!isPush && Input::GetInstance()->PushKey(DIK_A)) {
@@ -63,21 +65,16 @@ void Fail::Update() {
 
 	// フェードアウト完了後にシーン遷移
 	if (fader.isFinished() && fader.getAlpha() <= 0.0f) {
+
 		if (isPushTitle) {
-			nextScene_ = SceneType::Title;
-		}
-
-		if (isPushSelect) {
-			nextScene_ = SceneType::Select;
-		}
-
-		if (isPushRetry) {
-			nextScene_ = SceneType::Game;
+			sceneManager_->ChangeScene(SceneType::Title);
+		} else if (isPushSelect) {
+			sceneManager_->ChangeScene(SceneType::Select);
+		} else if (isPushRetry) {
+			sceneManager_->ChangeScene(SceneType::Game);
 		}
 	}
 }
-
-SceneType Fail::GetNextScene() { return nextScene_; }
 
 // 描画
 void Fail::Draw() {

@@ -1,6 +1,6 @@
 #pragma once
-#include "SceneType.h"
 
+class SceneManager;
 class Scene {
 public:
 	virtual ~Scene() = default;
@@ -10,6 +10,8 @@ public:
 	virtual void Update() = 0;
 	virtual void Draw() = 0;
 
-	// シーン遷移要求
-	virtual SceneType GetNextScene() { return SceneType::None; }
+	void SetSceneManager(SceneManager* sceneManager) { sceneManager_ = sceneManager;}
+
+protected:
+	SceneManager* sceneManager_ = nullptr;
 };
