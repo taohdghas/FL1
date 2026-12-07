@@ -10,7 +10,18 @@ void UI::Initialize() {
 	controlsButtonTexture_ = TextureManager::Load("control.png");
 	selectButtonTexture_ = TextureManager::Load("select.png");
 	titleButtonTexture_ = TextureManager::Load("title.png");
-	controlGuideTexture_ = TextureManager::Load("controlguide.png");
+	controlGuideTexture_ = TextureManager::Load("tutorial.png");
+
+	qListHintTexture_ = TextureManager::Load("Qlist.png");
+	qListHint_ = Sprite::Create(
+	    qListHintTexture_,
+	    qListHintPosition_, 
+	    {1, 1, 1, 1}, {0.5f, 0.5f});
+
+	if (qListHint_) {
+		qListHint_->SetSize(qListHintSize_);
+	}
+
 	// ポーズメニュースプライトの生成
 	pauseMenu_ = Sprite::Create(pausemenuTexture_, {640.0f, 360.0f},{1,1,1,1},{0.5f,0.5f});
 	// 操作説明項目スプライトの生成
@@ -33,6 +44,8 @@ void UI::Finalize() {
 	delete selectButton_;
 	delete titleButton_;
 	delete controlGuide_;
+	delete qListHint_;
+	qListHint_ = nullptr;
 }
 
 // 更新
@@ -81,10 +94,13 @@ void UI::Update() {
 
 // 描画
 void UI::Draw() {
+
 	if (!isPauseMenuActive_) {
+		if (qListHint_) {
+			qListHint_->Draw();
+		}
 		return;
 	}
-
 	// ポーズメニュー
 	pauseMenu_->Draw();
 	// ポーズメニューの項目
