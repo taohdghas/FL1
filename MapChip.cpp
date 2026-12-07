@@ -204,9 +204,10 @@ bool MapChip::LoadCSV(const std::string& csvPath) {
 			// 6: 火のギミック
 			// 7: 砕ける石
 			// 8:重いブロック
+			// 9～12: 一方通行ブロック
 			// 7001～7999: スイッチ
 			// 8001～8999: ドア
-			bool isValidValue = (value >= 0 && value <= 8) || (value >= 7001 && value <= 7999) || (value >= 8001 && value <= 8999);
+			bool isValidValue = (value >= 0 && value <= 12) || (value >= 7001 && value <= 7999) || (value >= 8001 && value <= 8999);
 
 			if (!isValidValue) {
 				return false;
@@ -253,7 +254,7 @@ bool MapChip::LoadCSV(const std::string& csvPath) {
 		// 通常サイズのブロックと共存できない
 		int value = newMapData[row][column];
 
-		if (value == 1 || value == 2 || value == 4 || value == 5 || value == 7 || value == 8) {
+		if (value == 1 || value == 2 || value == 4 || value == 5 || value == 7 || value == 8 || (value >= 9 && value <= 12)) {
 			return false;
 		}
 	}
@@ -517,6 +518,7 @@ void MapChip::UpdateBlock(int row, int column) {
 	}
 	// ブロックの種類とゴール判定を決定
 	BlockType type = BlockType::Normal;
+	OneWayDirection direction = OneWayDirection::Right;
 	bool isGoal = false;
 
 	if (value == 1) {
@@ -538,19 +540,29 @@ void MapChip::UpdateBlock(int row, int column) {
 	} else if (value == 8) {
 		// 重いブロック
 		type = BlockType::Heavy;
-	}
-	else {
+	} else if (value >= 9 && value <= 12) {
+		type = BlockType::OneWay;
+		if (value == 9)
+			direction = OneWayDirection::Right;
+		if (value == 10)
+			direction = OneWayDirection::Left;
+		if (value == 11)
+			direction = OneWayDirection::Up;
+		if (value == 12)
+			direction = OneWayDirection::Down;
+	} else {
 		return;
 	}
 	// 既存ブロックの種類とゴール判定が同じなら何もしない
-	if (blocks_[row][column] && blocks_[row][column]->GetType() == type && blocks_[row][column]->IsGoal() == isGoal) {
+	if (blocks_[row][column] && blocks_[row][column]->GetType() == type && blocks_[row][column]->IsGoal() == isGoal && blocks_[row][column]->GetDirection() == direction) {
 		return;
 	}
+
 
 	// 種類が違う場合は作り直す
 	blocks_[row][column].reset();
 	blocks_[row][column] = std::make_unique<Block>();
-	blocks_[row][column]->Initialize(position, isGoal, type);
+	blocks_[row][column]->Initialize(position, isGoal, type, Vector3{1.0f, 1.0f, 1.0f}, direction);
 }
 // プレイヤー開始位置を更新
 void MapChip::UpdatePlayerSpawnPosition() {

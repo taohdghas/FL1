@@ -11,6 +11,15 @@ enum class BlockType {
 	Mesh,//網目状
 	Breakable, //砕ける石
 	Heavy,//重いブロック
+	OneWay,    // 一方通行
+};
+
+//一方向ブロックの通過できる向き
+enum class OneWayDirection {
+	Up,    // 上
+	Down,  // 下
+	Left,  // 左
+	Right, // 右
 };
 
 class Block {
@@ -19,7 +28,7 @@ public:
 	~Block();
 
 	//初期化
-	void Initialize(const Vector3& position, bool isGoal = false, BlockType type = BlockType::Normal, Vector3 scale = {1.0f,1.0f,1.0f});
+	void Initialize(const Vector3& position, bool isGoal = false, BlockType type = BlockType::Normal, Vector3 scale = {1.0f, 1.0f, 1.0f}, OneWayDirection direction = OneWayDirection::Right);
     //共有モデル解放
 	static void FinalizeModels();
 	//更新
@@ -46,6 +55,8 @@ public:
 	float GetVerticalVelocity() const { return verticalVelocity_; } // 垂直速度を取得
 	//ブロック種類を取得
 	BlockType GetType() const { return type_; }
+	//一方向ブロックの向きを取得
+	OneWayDirection GetDirection() const { return direction_; }
 	// 終点ブロックか
 	bool IsGoal() const { return isGoal_; }
 
@@ -57,9 +68,11 @@ private:
 	static Model* meshModel_;     //網目状ブロック
 	static Model* breakableModel_; //砕ける石ブロック
 	static Model* heavyModel_;     //重いブロック
+	static Model* onewayModel_;    // 一方通行ブロック
 	static constexpr float kBreakDuration = 0.8f;//崩壊までの時間(秒)
 	WorldTransform worldTransform_{};
 	BlockType type_ = BlockType::Normal;
+	OneWayDirection direction_ = OneWayDirection::Right;
 	Vector3 position_{};
 	Vector3 halfSize_{0.5f, 0.5f, 0.5f};
 	//崩壊開始時刻
