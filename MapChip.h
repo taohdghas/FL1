@@ -66,6 +66,8 @@ private:
 	void UpdatePlayerSpawnPosition();
 	// 重いブロックが移動したかを更新
 	void UpdateHeavyBlocks();
+	// 砕ける石のトリガー判定
+	void UpdateBreakableTrigger(const Vector3& pos, const Vector3& playerHalf, ElementType playerElement, bool grounded);
 
 private:
 	// マップデータ

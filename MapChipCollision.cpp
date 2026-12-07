@@ -22,6 +22,8 @@ void MapChip::ResolvePlayerCollision(Player& player) {
 	ResolveSmallBlockCollision(pos, prevPos, playerHalf, moveY, newVerticalVelocity, grounded);
 	// Doorとの衝突判定
 	ResolveDoorCollision(pos, prevPos, playerHalf, newVerticalVelocity, grounded);
+	// 砕ける石のトリガー判定
+	UpdateBreakableTrigger(pos, playerHalf, playerElement, grounded);
 	// 解決後の位置を反映
 	player.SetPosition(pos);
 	player.SetVerticalVelocity(newVerticalVelocity);
@@ -208,11 +210,6 @@ void MapChip::ResolveBlockCollision(Vector3& pos, const Vector3& prevPos, const 
 			}
 			// 着地
 			if (hitFloor) {
-				// 石エレメントで砕ける石に着地した場合
-				if (mapData_[row][column] == 7 && playerElement == ElementType::Stone) {
-					// 砕ける石を破壊
-					blocks_[row][column]->StartBreaking();
-				}
 
 				pos.y = blockTop + playerHalf.y;
 				newVerticalVelocity = 0.0f;
