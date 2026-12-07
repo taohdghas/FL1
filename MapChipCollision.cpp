@@ -204,32 +204,33 @@ void MapChip::ResolveBlockCollision(Vector3& pos, const Vector3& prevPos, const 
 			// 一方向ブロックの衝突判定
 			if (block->GetType() == BlockType::OneWay) {
 
-				bool canPass = false;
+				bool shouldBlock = false;
 
 				switch (block->GetOneWayDirection()) {
 
 				case OneWayDirection::Up:
-					// 下から上へ通過
-					canPass = moveY > epsilon && prevPos.y + playerHalf.y <= blockBottom + epsilon;
+					// 上から下に落ちてくる場合だけ止める
+					shouldBlock = moveY < -epsilon && prevPos.y - playerHalf.y >= blockTop - epsilon;
 					break;
 
 				case OneWayDirection::Down:
-					// 上から下へ通過
-					canPass = moveY < -epsilon && prevPos.y - playerHalf.y >= blockTop - epsilon;
+					// 下から上に移動する場合だけ止める
+					shouldBlock = moveY > epsilon && prevPos.y + playerHalf.y <= blockBottom + epsilon;
 					break;
 
 				case OneWayDirection::Right:
-					// 左から右へ通過
-					canPass = moveX > epsilon && prevPos.x + playerHalf.x <= blockPos.x - blockHalf.x + epsilon;
+					// 右から左に移動する場合だけ止める
+					shouldBlock = moveX < -epsilon && prevPos.x - playerHalf.x >= blockPos.x + blockHalf.x - epsilon;
 					break;
 
 				case OneWayDirection::Left:
-					// 右から左へ通過
-					canPass = moveX < -epsilon && prevPos.x - playerHalf.x >= blockPos.x + blockHalf.x - epsilon;
+					// 左から右に移動する場合だけ止める
+					shouldBlock = moveX > epsilon && prevPos.x + playerHalf.x <= blockPos.x - blockHalf.x + epsilon;
 					break;
 				}
 
-				if (canPass) {
+				// 通行を妨げない方向からの接触なら衝突判定を行わない
+				if (!shouldBlock) {
 					continue;
 				}
 			}
