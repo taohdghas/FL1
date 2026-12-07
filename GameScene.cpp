@@ -34,6 +34,8 @@ void GameScene::Initialize() {
 	// ポーズメニュー
 	ui_ = std::make_unique<UI>();
 	ui_->Initialize();
+	//チュートリアル文
+	ui_->SetTutorialStage(currentStageIndex_ + 1);
 	// リセットゲージスプライト
 	resetMeterSprite_ = Sprite::Create(TextureManager::Load("resetmeter.png"), resetMeterPosition_);
 	resetMeterSprite_->SetSize(resetMeterSize_);
@@ -93,10 +95,6 @@ void GameScene::Finalize() {
 void GameScene::Update() {
 	// マップチップの更新
 	mapChip_.Update();
-	// プレイヤーの更新
-	player_.Update();
-	// プレイヤーとブロックの衝突解決（終点はスキップされる）
-	mapChip_.ResolvePlayerCollision(player_);
 
 	// 終点到達チェック（ポーズ中は無効）
 	if (!ui_->IsPauseMenuActive()) {
@@ -135,6 +133,10 @@ void GameScene::Update() {
 	if (ui_->IsPauseMenuActive()) {
 		return;
 	}
+	// プレイヤーの更新
+	player_.Update();
+	// プレイヤーとブロックの衝突解決（終点はスキップされる）
+	mapChip_.ResolvePlayerCollision(player_);
 	// リセット
 	Reset();
 	// カメラ行列を更新
@@ -181,6 +183,8 @@ void GameScene::Draw() {
 	Model::PostDraw();
 
 	Sprite::PreDraw();
+	//チュートリアル文
+	ui_->DrawTutorial();
 	// エレメントUI
 	elementUI_->Draw();
 	// ポーズメニュー
@@ -253,7 +257,11 @@ void GameScene::LoadStage(int index) {
 	}
 
 	currentStageIndex_ = index;
-	csvPath_ = stagePaths_[index];
+	// チュートリアル文を切り替える
+	if (ui_) {
+		ui_->SetTutorialStage(index + 1);
+	}
+		csvPath_ = stagePaths_[index];
 	strncpy_s(csvPathBuffer_, sizeof(csvPathBuffer_), csvPath_.c_str(), _TRUNCATE);
 
 	if (mapChip_.Initialize(csvPath_, 2.0f)) {
@@ -302,13 +310,15 @@ void GameScene::CheckGoal() {
 	}
 
 	isClearTriggered_ = true;
-	// 次のステージが存在するか？
-	if (currentStageIndex_ + 1 < static_cast<int>(stagePaths_.size())) {
-		LoadStage(currentStageIndex_ + 1);
-	} else {
-		// 最終ステージクリア → エンディング
-		sceneManager_->ChangeScene(SceneType::Game);
+	// ステージ5をクリアしたらタイトルへ戻る
+	const int kLastStageIndex = 4;
+
+	if (currentStageIndex_ >= kLastStageIndex) {
+		sceneManager_->ChangeScene(SceneType::Title);
+		return;
 	}
+	// それ以外は次のステージへ
+	LoadStage(currentStageIndex_ + 1);
 }
 #pragma region マップエディタ
 void GameScene::DrawMapEditor() {

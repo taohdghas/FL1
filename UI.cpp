@@ -35,6 +35,16 @@ void UI::Initialize() {
 	titleButtonBaseSize_ = titleButton_->GetSize(); //サイズの取得
 	// 操作説明スプライトの生成
 	controlGuide_ = Sprite::Create(controlGuideTexture_, {640.0f, 360.0f}, {1,1,1,1},{0.5f,0.5f});
+	// チュートリアルスプライトの生成
+	const char* tutorialFiles[kTutorialCount] = {
+	    "fire_tutorial.png", "water_tutorial.png", "gas_tutorial.png", "elec_tutorial.png", "stone_tutorial.png",
+	};
+
+	for (int i = 0; i < kTutorialCount; ++i) {
+		tutorialTextures_[i] = TextureManager::Load(tutorialFiles[i]);
+		tutorialSprites_[i] = Sprite::Create(tutorialTextures_[i], {640.0f, 100.0f}, {1, 1, 1, 1}, {0.5f, 0.5f});
+		tutorialSprites_[i]->SetSize({900.0f, 80.0f});
+	}
 }
 // 終了
 void UI::Finalize() {
@@ -44,12 +54,23 @@ void UI::Finalize() {
 	delete selectButton_;
 	delete titleButton_;
 	delete controlGuide_;
+	for (int i = 0; i < kTutorialCount; ++i) {
+		delete tutorialSprites_[i];
+		tutorialSprites_[i] = nullptr;
+	}
 	delete qListHint_;
 	qListHint_ = nullptr;
 }
 
 // 更新
 void UI::Update() {
+	// チュートリアル文言の残り時間を減らす
+	if (!isPauseMenuActive_ && tutorialTimer_ > 0.0f) {
+		tutorialTimer_ -= 1.0f / 60.0f;
+		if (tutorialTimer_ < 0.0f) {
+			tutorialTimer_ = 0.0f;
+		}
+	}
 	// 操作説明画面表示中
 	if (isControlGuideActive_) {
 		if (Input::GetInstance()->TriggerKey(DIK_Q)) {
@@ -113,6 +134,23 @@ void UI::Draw() {
 		return;
 	}
 }
+// チュートリアル文を描画
+void UI::DrawTutorial() {
+	// ポーズメニュー表示中は描画しない
+	if (isPauseMenuActive_) {
+		return;
+	}
+	//表示時間が終わったら描画しない
+	if (tutorialTimer_ <= 0.0f) {
+		return;
+	}
+
+	if (tutorialStage_ < 1 || tutorialStage_ > kTutorialCount) {
+		return;
+	}
+
+	tutorialSprites_[tutorialStage_ - 1]->Draw();
+}
 // スプライトクリックされたか
 bool UI::IsSpriteClicked(Sprite* sprite) {
 	if (!sprite) {
@@ -132,6 +170,16 @@ bool UI::IsSpriteClicked(Sprite* sprite) {
 	bool isInside = mousePosition.x >= left && mousePosition.x <= right && mousePosition.y >= top && mousePosition.y <= bottom;
 
 	return isInside && Input::GetInstance()->IsTriggerMouse(0);
+}
+// チュートリアルのステージ番号を設定
+void UI::SetTutorialStage(int stageNumber) {
+	if (stageNumber >= 1 && stageNumber <= kTutorialCount) {
+		tutorialStage_ = stageNumber;
+		tutorialTimer_ = kTutorialDisplayTime; 
+	} else {
+		tutorialStage_ = 0; 
+		tutorialTimer_ = 0.0f;
+	}
 }
 // ボタンの拡大率を更新
 void UI::UpdateButtonScale(Sprite* sprite, const Vector2& baseSize) {
