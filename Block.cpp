@@ -40,7 +40,7 @@ void Block::Initialize(const Vector3& position, bool isGoal, BlockType type,Vect
 	}
 	// 重いブロック
 	if (heavyModel_ == nullptr) {
-		heavyModel_ = Model::CreateFromOBJ("cube");
+		heavyModel_ = Model::CreateFromOBJ("heavy");
 	}
 
 
