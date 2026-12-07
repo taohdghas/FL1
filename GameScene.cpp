@@ -181,7 +181,8 @@ void GameScene::Draw() {
 	Model::PostDraw();
 
 	Sprite::PreDraw();
-
+	// エレメントUI
+	elementUI_->Draw();
 	// ポーズメニュー
 	ui_->Draw();
 	// リセット
@@ -212,8 +213,6 @@ void GameScene::Draw() {
 		resetPercentSymbolSprite_->SetSize(resetPercentSymbolSize_);
 		resetPercentSymbolSprite_->Draw();
 	}
-
-	elementUI_->Draw();
 
 	Sprite::PostDraw();
 }

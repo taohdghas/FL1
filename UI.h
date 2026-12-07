@@ -48,7 +48,13 @@ private:
 	Sprite* titleButton_;
 	// 操作説明スプライト
 	Sprite* controlGuide_;
-	// 選択された項目
+
+	uint32_t qListHintTexture_;
+	Sprite* qListHint_;
+    Vector2 qListHintPosition_ = {120.0f, 60.0f};
+	Vector2 qListHintSize_ = {100.0f, 30.0f};
+
+	
 	PauseMenuAction pauseMenuAction_ = PauseMenuAction::None;
 	// 各ボタンの通常サイズ
 	Vector2 controlsButtonBaseSize_;
