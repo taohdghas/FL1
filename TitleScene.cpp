@@ -18,7 +18,7 @@ float TitleScene::getDeltaTime() {
 void TitleScene::Initialize() {
 	prevTime_ = std::chrono::high_resolution_clock::now();
 
-	titleLogo_ = Sprite::Create(TextureManager::Load("title.png"), {640.0f, 200.0f}, {1, 1, 1, 1}, {0.5f, 0.5f});
+	titleLogo_ = Sprite::Create(TextureManager::Load("titlescene.png"), {640.0f, 200.0f}, {1, 1, 1, 1}, {0.5f, 0.5f});
 
 	titlespace_ = Sprite::Create(TextureManager::Load("space.png"), {640.0f, 500.0f}, {1, 1, 1, 1}, {0.5f, 0.5f});
 
