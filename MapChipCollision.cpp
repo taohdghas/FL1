@@ -199,9 +199,21 @@ void MapChip::ResolveBlockCollision(Vector3& pos, const Vector3& prevPos, const 
 			// 前フレームでY方向に重なっていたか
 			const bool prevOverlapY = std::abs(prevPos.y - blockPos.y) < (playerHalf.y + blockHalf.y);
 			// Y方向の衝突判定
-			const bool hitCeiling = moveY > 0.0f && (prevPos.y + playerHalf.y <= blockBottom + epsilon) && (pos.y + playerHalf.y > blockBottom);
+		    bool hitCeiling = moveY > 0.0f && (prevPos.y + playerHalf.y <= blockBottom + epsilon) && (pos.y + playerHalf.y > blockBottom);
 			// 上から落下してブロックの上面に着地
-			const bool hitFloor = moveY < 0.0f && (prevPos.y - playerHalf.y >= blockTop - epsilon) && (pos.y - playerHalf.y < blockTop);
+		    bool hitFloor = moveY < 0.0f && (prevPos.y - playerHalf.y >= blockTop - epsilon) && (pos.y - playerHalf.y < blockTop);
+			// 一方向ブロック: 通過できる向きの上下衝突は無視する
+			const bool isOneWay = block->GetType() == BlockType::OneWay;
+			const OneWayDirection oneWayDir = block->GetDirection();
+
+			if (isOneWay) {
+				if (oneWayDir == OneWayDirection::Up) {
+					hitCeiling = false; // 下から上へは通過できる
+				}
+				if (oneWayDir == OneWayDirection::Down) {
+					hitFloor = false; // 上から下へは通過できる
+				}
+			}
 			// 頭打ち
 			if (hitCeiling) {
 				pos.y = blockBottom - playerHalf.y;
@@ -218,6 +230,24 @@ void MapChip::ResolveBlockCollision(Vector3& pos, const Vector3& prevPos, const 
 			}
 			// X方向の衝突判定
 			if (prevOverlapY) {
+				// 一方向ブロックの横方向判定
+				if (isOneWay) {
+					// 上下向きの一方向ブロックは横から素通りできる
+					if (oneWayDir == OneWayDirection::Up || oneWayDir == OneWayDirection::Down) {
+						continue;
+					}
+					// すでに内部にいる場合は押し戻さない
+					const bool prevOverlapX = std::abs(prevPos.x - blockPos.x) < (playerHalf.x + blockHalf.x) - epsilon;
+					// どちら側から入ってきたか
+					const bool fromLeft = prevPos.x < blockPos.x;
+
+					const bool passable = prevOverlapX || (oneWayDir == OneWayDirection::Right && fromLeft) || (oneWayDir == OneWayDirection::Left && !fromLeft);
+
+					if (passable) {
+						continue;
+					}
+					// 逆方向から来た場合は、下の押し戻し処理で壁として扱う
+				}
 				// 重いブロックを石エレメントで押している場合
 				if (block->GetType() == BlockType::Heavy && playerElement == ElementType::Stone && std::abs(moveX) > epsilon) {
 					// 押す方向
