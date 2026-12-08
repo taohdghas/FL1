@@ -6,7 +6,7 @@
 void UI::Initialize() {
 
 	// テクスチャの読み込み
-	pausemenuTexture_ = TextureManager::Load("uvChecker.png");
+	pausemenuTexture_ = TextureManager::Load("pausemenu.png");
 	controlsButtonTexture_ = TextureManager::Load("control.png");
 	selectButtonTexture_ = TextureManager::Load("select.png");
 	titleButtonTexture_ = TextureManager::Load("title.png");
