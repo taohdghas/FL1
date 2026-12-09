@@ -15,11 +15,17 @@ void UI::Initialize() {
 	qListHintTexture_ = TextureManager::Load("Qlist.png");
 	qListHint_ = Sprite::Create(
 	    qListHintTexture_,
-	    qListHintPosition_, 
+	    qHintPosition_, 
 	    {1, 1, 1, 1}, {0.5f, 0.5f});
 
 	if (qListHint_) {
-		qListHint_->SetSize(qListHintSize_);
+		qListHint_->SetSize(qHintSize_);
+	}
+
+	qBackHintTexture_ = TextureManager::Load("Qback.png");
+	qBackHint_ = Sprite::Create(qBackHintTexture_, qHintPosition_, {1, 1, 1, 1}, {0.5f, 0.5f});
+	if (qBackHint_) {
+		qBackHint_->SetSize(qHintSize_);
 	}
 
 	// ポーズメニュースプライトの生成
@@ -60,6 +66,8 @@ void UI::Finalize() {
 	}
 	delete qListHint_;
 	qListHint_ = nullptr;
+	delete qBackHint_;
+	qBackHint_ = nullptr;
 }
 
 // 更新
@@ -121,6 +129,9 @@ void UI::Draw() {
 			qListHint_->Draw();
 		}
 		return;
+	}
+	if (qBackHint_) {
+		qBackHint_->Draw();
 	}
 	// ポーズメニュー
 	pauseMenu_->Draw();

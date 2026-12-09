@@ -62,8 +62,10 @@ private:
 
 	uint32_t qListHintTexture_;
 	Sprite* qListHint_;
-    Vector2 qListHintPosition_ = {160.0f, 70.0f};
-	Vector2 qListHintSize_ = {180.0f, 60.0f};
+	uint32_t qBackHintTexture_;
+	Sprite* qBackHint_;
+    Vector2 qHintPosition_ = {160.0f, 70.0f};
+	Vector2 qHintSize_ = {180.0f, 60.0f};
 
 	
 	PauseMenuAction pauseMenuAction_ = PauseMenuAction::None;
