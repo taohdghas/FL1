@@ -48,7 +48,7 @@ void UI::Initialize() {
 
 	for (int i = 0; i < kTutorialCount; ++i) {
 		tutorialTextures_[i] = TextureManager::Load(tutorialFiles[i]);
-		tutorialSprites_[i] = Sprite::Create(tutorialTextures_[i], {640.0f, 100.0f}, {1, 1, 1, 1}, {0.5f, 0.5f});
+		tutorialSprites_[i] = Sprite::Create(tutorialTextures_[i], {640.0f, 130.0f}, {1, 1, 1, 1}, {0.5f, 0.5f});
 		tutorialSprites_[i]->SetSize({900.0f, 80.0f});
 	}
 }
