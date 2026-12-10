@@ -22,5 +22,5 @@ private:
 	float getDeltaTime();
 
 	Sprite* sample_;
-	uint32_t sampleTexture_ = TextureManager::Load("sample.png");
+	uint32_t sampleTexture_ = TextureManager::Load("pushspace.png");
 };

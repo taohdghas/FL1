@@ -19,7 +19,7 @@ float SelectScene::getDeltaTime() {
 void SelectScene::Initialize() {
 	prevTime_ = std::chrono::high_resolution_clock::now();
 
-	sample_ = Sprite::Create(sampleTexture_, {0.0f, 0.0f}, {1, 1, 1, 1});
+	sample_ = Sprite::Create(sampleTexture_, {350.0f, 200.0f}, {1, 1, 1, 1});
 
 	fader.setAlpha(0.0f);
 	fader.fadeIn(1.0f);
