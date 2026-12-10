@@ -22,7 +22,7 @@ void Block::Initialize(const Vector3& position, bool isGoal, BlockType type, Vec
     isGoal_ = isGoal;
     // 通常
     if (normalModel_ == nullptr) {
-        normalModel_ = Model::CreateFromOBJ("cube");
+        normalModel_ = Model::CreateFromOBJ("stone");
     }
     // 燃える
     if (burnableModel_ == nullptr) {
