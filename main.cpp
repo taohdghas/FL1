@@ -8,7 +8,7 @@ using namespace KamataEngine;
 int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	
 	//エンジン初期化
-	KamataEngine::Initialize(L"4345");
+	KamataEngine::Initialize(L"4345_オルターリンク");
 
 	// ImGuiManagerの初期化
 	ImGuiManager* imguiManager = ImGuiManager::GetInstance();
