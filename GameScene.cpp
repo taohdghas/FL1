@@ -437,6 +437,19 @@ void GameScene::DrawMapEditor() {
 	if (ImGui::Selectable("Heavy Block", selectedCellType_ == 11)) {
 		selectedCellType_ = 11;
 	}
+	// 一方向ブロック
+	if (ImGui::Selectable("OneWay Right", selectedCellType_ == 12)) {
+		selectedCellType_ = 12;
+	}
+	if (ImGui::Selectable("OneWay Left", selectedCellType_ == 13)) {
+		selectedCellType_ = 13;
+	}
+	if (ImGui::Selectable("OneWay Up", selectedCellType_ == 14)) {
+		selectedCellType_ = 14;
+	}
+	if (ImGui::Selectable("OneWay Down", selectedCellType_ == 15)) {
+		selectedCellType_ = 15;
+	}
 
 	ImGui::Separator();
 	// SwitchとDoorのグループID
@@ -533,6 +546,9 @@ void GameScene::DrawMapEditor() {
 						placeValue = 7;
 					} else if (selectedCellType_ == 11) {
 						placeValue = 8;
+					} else if (selectedCellType_ >= 12 && selectedCellType_ <= 15) {
+						// 12:右→9, 13:左→10, 14:上→11, 15:下→12
+						placeValue = selectedCellType_ - 3;
 					}
 
 					int currentCell = mapChip_.GetCell(mouseRow, mouseColumn);
@@ -597,6 +613,22 @@ void GameScene::DrawMapEditor() {
 				case 8:
 					color = IM_COL32(90, 100, 115, 255);
 					label = "H";
+					break;
+				case 9:
+					color = IM_COL32(60, 170, 90, 255);
+					label = ">";
+					break;
+				case 10:
+					color = IM_COL32(60, 170, 90, 255);
+					label = "<";
+					break;
+				case 11:
+					color = IM_COL32(60, 170, 90, 255);
+					label = "^";
+					break;
+				case 12:
+					color = IM_COL32(60, 170, 90, 255);
+					label = "v";
 					break;
 				}
 

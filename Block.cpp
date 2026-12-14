@@ -46,7 +46,7 @@ void Block::Initialize(const Vector3& position, bool isGoal, BlockType type, Vec
 	}
 	// 一方通行ブロック
 	if (onewayModel_ == nullptr) {
-		onewayModel_ = Model::CreateFromOBJ("oneway");
+		onewayModel_ = Model::CreateFromOBJ("cube");
 	}
 
 	worldTransform_.Initialize();
