@@ -327,7 +327,7 @@ bool MapChip::SetCell(int row, int column, int value) {
 		return false;
 	}
 	// 値の範囲チェック
-	bool isValidValue = (value >= 0 && value <= 8) || (value >= 7001 && value <= 7999) || (value >= 8001 && value <= 8999);
+	bool isValidValue = (value >= 0 && value <= 12) || (value >= 7001 && value <= 7999) || (value >= 8001 && value <= 8999);
 
 	if (!isValidValue) {
 		return false;
